@@ -454,7 +454,9 @@ pub const TESTNET_PARAMS: Params = Params {
     pre_deflationary_phase_base_subsidy: 5_000_000_000,
     coinbase_maturity: 100,
     skip_proof_of_work: false,
-    max_block_level: 225,
+    // level = max_block_level - bits(pow). CPU difficulty gives pow hashes of ~248 bits, so 225 put every
+    // block on level 0 and the pruning proof grew to the whole history (upstream testnets use 250).
+    max_block_level: 250,
     pruning_proof_m: 1000,
 
     payload_activation: ForkActivation::new(0), // Activate immediately for testnet
@@ -702,6 +704,7 @@ mod tests {
         // 3. Consensus params
         assert_eq!(params.ghostdag_k, 18, "GhostDAG K must be 18");
         assert_eq!(params.bps(), 1, "BPS must be 1");
+        assert_eq!(params.max_block_level, 250, "CPU-difficulty testnet needs 250 so blocks spread over proof levels");
         assert_eq!(params.deflationary_phase_daa_score, 604_800, "Deflationary phase must be 1 week (604,800 DAA score)");
         assert_eq!(params.pre_deflationary_phase_base_subsidy, 5_000_000_000, "Base subsidy must be 50 ZYAN (5,000,000,000 sompi)");
 
