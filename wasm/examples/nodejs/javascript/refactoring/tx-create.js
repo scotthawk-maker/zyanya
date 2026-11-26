@@ -37,7 +37,7 @@ zyanya.init_console_panic_hook();
 
     // let res = await rpc.getBlockTemplate({
     //     extraData:[],
-    //     payAddress:"zyanya:qrwee7xc2qw5whq8qzv82qjld6zunwy46lsy3hueej5kvgfwvamhswy03lsyh"
+    //     payAddress:"zyanya:qrwee7xc2qw5whq8qzv82qjld6zunwy46lsy3hueej5kvgfwvamhskmxqs76z"
     // });
     // console.log("res", res.block.header.blueWork);
 
@@ -46,11 +46,11 @@ zyanya.init_console_panic_hook();
     const info = await rpc.getInfo();
     console.log("info", info);
 
-    const addr = address ?? "zyanyatest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjceef60sd";
+    const addr = address ?? "zyanyatest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjj790zfen";
 
     const addresses = [
         addr,
-        //new Address("zyanyatest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjceef60sd")
+        //new Address("zyanyatest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjj790zfen")
     ];
 
     console.log("\ngetting UTXOs...", addresses);

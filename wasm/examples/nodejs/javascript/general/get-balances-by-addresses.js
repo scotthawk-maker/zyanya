@@ -27,8 +27,8 @@ const {
     await rpc.connect();
     console.log(`Connecting to ${rpc.url}`)
 
-    const info = await rpc.getBalancesByAddresses({ addresses : ["zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76vf959mmrp"]});
-    // const info = await rpc.getBalancesByAddresses(["zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76vf959mmrp"]);
+    const info = await rpc.getBalancesByAddresses({ addresses : ["zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76v36a554a5"]});
+    // const info = await rpc.getBalancesByAddresses(["zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76v36a554a5"]);
     console.log("GetBalancesByAddresses response:", info);
 
     await rpc.disconnect();

@@ -32,8 +32,8 @@ let { encoding, networkId, destinationAddress } = parseArgs();
 
     const privateKey = new PrivateKey('b99d75736a0fd0ae2da658959813d680474f5a740a9c970a7da867141596178f');
     const sourceAddress = privateKey.toKeypair().toAddress(networkId);
-    let address = new Address("zyanya:qrxkessyzxkv5ve7rj7u36nxxvtt08lsknnd8e8zw3p7xsf8ck0cqeuyrhkp0")
-    address = new Address("zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76vf959mmrp");
+    let address = new Address("zyanya:qrxkessyzxkv5ve7rj7u36nxxvtt08lsknnd8e8zw3p7xsf8ck0cqprdjccl6")
+    address = new Address("zyanya:qpamkvhgh0kzx50gwvvp5xs8ktmqutcy3dfs9dc3w7lm9rq0zs76v36a554a5");
     console.info(`Source address: ${sourceAddress}`);
     console.info(`address: ${address}`);
 
