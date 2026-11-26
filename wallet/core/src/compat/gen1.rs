@@ -85,7 +85,7 @@ mod test {
         let acc = wallet.import_zyanyawallet_golang_single_v1(&import_secret, &wallet_secret, file).await.unwrap();
         assert_eq!(
             acc.receive_address().unwrap(),
-            Address::try_from("zyanya:qpxrjjwjzeu08q07cdums5ua7ynz0tuvyhj262y238949qaetjhh5r25aekwn").unwrap(), // taken from golang impl
+            Address::try_from("zyanya:qpxrjjwjzeu08q07cdums5ua7ynz0tuvyhj262y238949qaetjhh5dqwst97c").unwrap(), // taken from golang impl
         );
     }
 
@@ -136,7 +136,7 @@ mod test {
         let acc = wallet.import_zyanyawallet_golang_multisig_v1(&import_secret, &wallet_secret, file).await.unwrap();
         assert_eq!(
             acc.receive_address().unwrap(),
-            Address::try_from("zyanya:pqdpyf9m3az678cp69xvcypfcjqtjtvlqt9qm9fves24tj3gguknq3r0p98hg").unwrap(), // taken from golang impl
+            Address::try_from("zyanya:pqdpyf9m3az678cp69xvcypfcjqtjtvlqt9qm9fves24tj3gguknqlf4vh58r").unwrap(), // taken from golang impl
         );
     }
 

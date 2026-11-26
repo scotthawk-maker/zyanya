@@ -1,2 +1,6 @@
 [target.wasm32-unknown-unknown]
 rustflags = ["--cfg", "getrandom_backend=\"wasm_js\""]
+
+[env]
+# The 250k-input sweep test in wallet/core overflows the default 2 MB test-thread stack in debug builds.
+RUST_MIN_STACK = "16777216"
