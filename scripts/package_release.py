@@ -30,6 +30,7 @@ BINARIES = [
     "zyanyad",
     "zyanya-miner",
     "zyanya-wallet",
+    "zyanya-tui-wallet",
     "zyanya-query",
     "zyanya-explorer"
 ]
@@ -43,6 +44,7 @@ BINARIES INCLUDED:
   - zyanyad{ext}          : High-performance GHOSTDAG consensus node daemon
   - zyanya-miner{ext}     : Standalone AstroBWTv3 CPU miner (Zero-AI required)
   - zyanya-wallet{ext}    : Sovereign CLI wallet generator & manager
+  - zyanya-tui-wallet{ext}: TUI wallet (keys, balance, DEX swaps; --generate-key)
   - zyanya-query{ext}     : Direct gRPC blockchain query tool
   - zyanya-explorer{ext}  : Local block explorer daemon & UI server
 

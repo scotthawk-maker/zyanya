@@ -167,7 +167,7 @@ BUNDLE="zyanya-${TAG}-${OS}-${ARCH}"
 TARBALL="${BUNDLE}.tar.gz"
 RELEASE_BASE="https://github.com/${REPO}/releases/download/${TAG}"
 TEMP_DIR="$(mktemp -d)"
-BINS="zyanyad zyanya-wallet zyanya-miner zyanya-query"
+BINS="zyanyad zyanya-wallet zyanya-tui-wallet zyanya-miner zyanya-query"
 
 DOWNLOAD_SUCCESS=false
 if [ -n "$TAG" ] && command -v curl >/dev/null 2>&1; then
@@ -199,8 +199,8 @@ else
     elif command -v cargo >/dev/null 2>&1; then
         echo -e "${CYAN}[*] Building from source using cargo (this takes 15-30 minutes)...${RESET}"
         git clone --depth 1 "https://github.com/${REPO}.git" "${TEMP_DIR}/zyanya-src"
-        (cd "${TEMP_DIR}/zyanya-src" && cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-query)
-        for b in zyanyad zyanya-wallet zyanya-query; do install -m 755 "${TEMP_DIR}/zyanya-src/target/release/${b}" "${INSTALL_DIR}/${b}"; done
+        (cd "${TEMP_DIR}/zyanya-src" && cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-tui-wallet --bin zyanya-query)
+        for b in zyanyad zyanya-wallet zyanya-tui-wallet zyanya-query; do install -m 755 "${TEMP_DIR}/zyanya-src/target/release/${b}" "${INSTALL_DIR}/${b}"; done
         echo -e "${YELLOW}[i] The CPU miner is not built from this repo; get zyanya-miner from the release bundle.${RESET}"
     else
         echo -e "${RED}[!] Could not locate pre-built binaries or cargo toolchain.${RESET}"
@@ -299,7 +299,7 @@ echo -e "${CYAN}💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark${RESE
 echo "--------------------------------------------------------"
 
 ADDRESS_FILE="${CONF_DIR}/pioneer_address.txt"
-WALLET_BIN="${INSTALL_DIR}/zyanya-wallet"
+WALLET_BIN="${INSTALL_DIR}/zyanya-tui-wallet"  # zyanya-wallet is the interactive CLI; --generate-key lives in the TUI wallet
 PIONEER_ADDR="${WALLET_ADDRESS}"
 
 if [ -z "${PIONEER_ADDR}" ] && [ -f "${ADDRESS_FILE}" ]; then
