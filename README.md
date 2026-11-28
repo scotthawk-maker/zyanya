@@ -145,8 +145,9 @@ Zyanya features native stack-based smart contracts operating on Subnetwork 3. Th
 | :--- | :--- |
 | **Network Name** | `testnet-10` |
 | **Network Magic** | `ZYNT` |
-| **P2P Seed Node** | `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211` |
-| **RPC Endpoint** | `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18210` |
+| **P2P Seed Node** | `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211` (Chicago) |
+| **RPC Endpoint** | Your own node only: `127.0.0.1:18210` (do not expose RPC to the internet) |
+| **New here?** | Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
 | **Block Explorer** | [https://testnet.zyanya.scottcloudhawk.org/](https://testnet.zyanya.scottcloudhawk.org/) |
 | **Live Portal** | [https://zyanya.scottcloudhawk.org/](https://zyanya.scottcloudhawk.org/) |
 | **Address Prefix** | `zyanyatest:` |
@@ -159,14 +160,13 @@ Zyanya features native stack-based smart contracts operating on Subnetwork 3. Th
 
 Standalone pre-compiled release bundles are available for instant deployment. Zero AI agents, zero build toolchains, and zero cloud services required.
 
-### Official Release Bundles (v0.4.0)
+### Official Release Bundles
 
-- 🐧 **Linux x86_64**: [`zyanya-v0.4.0-linux-x86_64.tar.gz`](https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-linux-x86_64.tar.gz)
-  `SHA256: cfa8cbdc75267298613999b907db8ebec7e07148431d181e6c7cfc723f9201b1`
-- 🪟 **Windows x64**: [`zyanya-v0.4.0-windows-x64.zip`](https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-windows-x64.zip)
-  `SHA256: 9f62b1bd33d4569b07e7695743f5ec6b0732339332d2355c1a09a2b7b4a3dd19`
+Download from the [GitHub Releases page](https://github.com/scotthawk-maker/zyanya/releases). Each bundle has a
+`.sha256` file next to it: check it before you run anything. The current testnet release is `v0.5.0-testnet`
+(v0.4.0 cannot follow today's testnet).
 
-*Both bundles contain: `zyanyad`, `zyanya-miner` (AstroBWTv3), `zyanya-wallet`, `zyanya-query`, and `zyanya-explorer`.*
+*Both bundles contain: `zyanyad`, `zyanya-miner` (AstroBWTv3), `zyanya-wallet`, `zyanya-tui-wallet`, `zyanya-query`, and `zyanya-explorer`.*
 
 ### Docker Compose Deployment (1-Liner)
 
@@ -191,17 +191,17 @@ docker compose --profile miner up -d
 
 ### 60-Second Solo CPU Mining Quickstart
 
-1. **Extract Archive & Generate Address**:
+1. **Extract Archive & Generate Address** (testnet):
    ```bash
-   ./zyanya-wallet new-address
+   ./zyanya-tui-wallet --testnet --generate-key
    ```
 2. **Start Local Consensus Node**:
    ```bash
-   ./zyanyad --utxoindex
+   ./zyanyad --testnet --utxoindex --addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211
    ```
 3. **Start AstroBWTv3 Mining**:
    ```bash
-   ./zyanya-miner --threads 8 --mining-address <YOUR_ZYANYA_ADDRESS>
+   ./zyanya-miner --testnet --threads 4 --mining-address <YOUR_ZYANYATEST_ADDRESS>
    ```
 
 *For complete rig setup and HiveOS instructions, see [docs/MINING_QUICKSTART.md](docs/MINING_QUICKSTART.md).*
@@ -217,14 +217,14 @@ Ensure you have Rust 1.80+ and an IPv6-capable network interface.
 git clone https://github.com/scotthawk-maker/zyanya.git
 cd zyanya
 
-# Build all release binaries
-cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-query
+# Build all release binaries (the CPU miner lives in the zyanya-miner repo)
+cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-tui-wallet --bin zyanya-query
 
-# Run the full node connected to canonical seed
+# Run the full node; RPC stays on localhost, the seed is only the first peer
 ./target/release/zyanyad --testnet \
   --listen=[::]:18211 \
-  --rpclisten=[::]:18210 \
-  --connect=[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211 \
+  --rpclisten=127.0.0.1:18210 \
+  --addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211 \
   --utxoindex
 ```
 
