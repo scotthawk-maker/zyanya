@@ -400,10 +400,9 @@ pub const MAINNET_PARAMS: Params = Params {
 
 pub const TESTNET_PARAMS: Params = Params {
     dns_seeders: &[
-        // Official DNS seeders.
-        "testnet-dnsseed-1.zyanya-network.org",
-        "testnet-dnsseed-2.zyanya-network.org",
-        "testnet-dnsseed-3.zyanya-network.xyz",
+        // Testnet-10 seed name: AAAA records of live seed nodes (zyanya-seed-us1 first, 2026-11-28).
+        // The zyanya-network.org/.xyz names were never registered.
+        "testnet-seed.zyanya.scottcloudhawk.org",
     ],
     net: NetworkId::with_suffix(NetworkType::Testnet, 10),
     genesis: TESTNET_GENESIS,
