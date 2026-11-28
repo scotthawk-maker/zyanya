@@ -93,8 +93,8 @@ sudo ufw allow in proto tcp from ::1 to any port 18210 comment "Zyanya Testnet g
 
 If your node is isolated or behind strict edge firewalls, explicitly connect to the seed infrastructure:
 
-- **Canonical Testnet-10 Seed**: `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211`
-- **Manual Peering Flag**: `--connect=[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211`
+- **Canonical Testnet-10 Seed**: `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`
+- **Manual Peering Flag**: `--addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`
 
 ---
 

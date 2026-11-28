@@ -160,8 +160,8 @@ The explorer serves `/webmcp.js` which registers 15 blockchain tools on `navigat
 Browser-based agents auto-discover these tools when visiting the explorer page.
 
 ## Network
-- Testnet seed (P2P): `[2606:8ac0:2615:79aa:1a66:daff:fe99:31f7]:18211`
-- Testnet RPC: `[2606:8ac0:2615:79aa:1a66:daff:fe99:31f7]:18210`
+- Testnet seed (P2P): `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`
+- Testnet RPC: `127.0.0.1:18210 (your own node)`
 - Explorer: `https://testnet.zyanya.scottcloudhawk.org/`
 - GitHub: `https://github.com/scotthawk-maker/zyanya`
 - All connections are IPv6-only.

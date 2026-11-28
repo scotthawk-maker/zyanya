@@ -24,7 +24,7 @@ Zyanya operates a dual-network topology: **Testnet-10** (live testing ground at 
   • RPC gRPC Default Port: `18210`  
   • wRPC Borsh Port: `19210`  
   • wRPC JSON Port: `20210`  
-  • Canonical Seed Peer: `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211`  
+  • Canonical Seed Peer: `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`  
 
 ---
 
@@ -59,8 +59,8 @@ Zyanya is built for the post-exhaustion Internet. IPv4 address space is vulnerab
 ```bash
 ./zyanyad --testnet \
   --listen=[::]:18211 \
-  --rpclisten=[::]:18210 \
-  --connect=[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211 \
+  --rpclisten=127.0.0.1:18210 \
+  --addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211 \
   --utxoindex
 ```
 
@@ -68,6 +68,6 @@ Zyanya is built for the post-exhaustion Internet. IPv4 address space is vulnerab
 ```bash
 ./zyanyad \
   --listen=[::]:18111 \
-  --rpclisten=[::]:18110 \
+  --rpclisten=127.0.0.1:18110 \
   --utxoindex
 ```

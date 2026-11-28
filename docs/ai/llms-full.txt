@@ -20,8 +20,7 @@ Mining democratization is maintained through AstroBWTv3:
 Zyanya utilizes an IPv6-first peer-to-peer transport layer:
 - Direct Addressing: Every node operates on an end-to-end routable IPv6 address, bypassing legacy IPv4 NAT traversal, STUN/TURN relays, and UPnP vulnerabilities.
 - Canonical Seeds:
-  - `[2600:1f13:955:2001:5a4a:c577:fa93:6e6f]:18111`
-  - `[2600:1f13:955:2001:99a1:b6b4:46d8:53f4]:18111`
+  - (mainnet seeds: announced at launch)
 - Residential Gateway Pinhole Configuration:
   Home internet service providers (ISPs) delegate native /64 or /60 IPv6 subnets. Home routers (e.g. Comcast, AT&T, Asus, Netgear) employ stateful firewalls that filter unsolicited inbound connections.
   To establish a full GhostDAG peer node:

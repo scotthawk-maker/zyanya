@@ -50,7 +50,7 @@
   • Current State: Block Height > 210,000  
   • Default Ports: P2P `18211` | gRPC `18210` | wRPC Borsh `19210` | wRPC JSON `20210`  
   • Launch Command: `./zyanyad --testnet --utxoindex`  
-  • Canonical Seed Peer: `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211`  
+  • Canonical Seed Peer: `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`  
 
 ---
 

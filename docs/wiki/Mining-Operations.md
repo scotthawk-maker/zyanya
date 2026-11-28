@@ -152,7 +152,7 @@ The `zyanya-miner` binary provides granular controls over CPU execution scheduli
 
 # 3. Remote Sovereign Node Mining (Daemon hosted on remote IPv6 node)
 ./zyanya-miner \
-  --zyanyad-address 2606:8ac0:2615:79aa::10 \
+  --zyanyad-address <YOUR_NODE_IPV6> \
   --port 18110 \
   --mining-address zyanya:qrel0w4... \
   --threads 16

@@ -16,8 +16,7 @@ PURPLE='\033[0;35m'
 RESET='\033[0m'
 
 SEEDS_IPV6=(
-    "2600:1f13:955:2001:5a4a:c577:fa93:6e6f"
-    "2600:1f13:955:2001:99a1:b6b4:46d8:53f4"
+    "2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2"  # zyanya-seed-us1, Vultr Chicago (testnet 18211), 2026-11-28
 )
 PORT_P2P_MAINNET=18111
 PORT_RPC_MAINNET=18110
@@ -231,8 +230,7 @@ rpclisten=[::1]:$([ "$NETWORK" = "testnet-10" ] && echo $PORT_RPC_TESTNET || ech
 $([ "$NETWORK" = "testnet-10" ] && echo "testnet=1" || echo "# mainnet=1")
 
 # Canonical IPv6 Seeds
-addpeer=[2600:1f13:955:2001:5a4a:c577:fa93:6e6f]:${TARGET_PORT}
-addpeer=[2600:1f13:955:2001:99a1:b6b4:46d8:53f4]:${TARGET_PORT}
+addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:${TARGET_PORT}
 
 # Performance & Logging
 logdir=${CONF_DIR}/logs

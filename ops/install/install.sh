@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Zyanya GhostDAG L1 - Headless One-Liner Installer & Node Provisioner
-# Usage: curl -sSfL https://zyanya.org/install.sh | bash
-# Options: curl -sSfL https://zyanya.org/install.sh | bash -s -- --testnet
+# Usage: curl -sSfL https://raw.githubusercontent.com/scotthawk-maker/zyanya/main/install.sh | bash
+# Options: curl -sSfL https://raw.githubusercontent.com/scotthawk-maker/zyanya/main/install.sh | bash -s -- --testnet
+# Or download the release from https://github.com/scotthawk-maker/zyanya/releases and read the script first.
 # ==============================================================================
 set -euo pipefail
 
@@ -15,8 +16,7 @@ PURPLE='\033[0;35m'
 RESET='\033[0m'
 
 SEEDS_IPV6=(
-    "2600:1f13:955:2001:5a4a:c577:fa93:6e6f"
-    "2600:1f13:955:2001:99a1:b6b4:46d8:53f4"
+    "2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2"  # zyanya-seed-us1, Vultr Chicago (testnet 18211), 2026-11-28
 )
 PORT_P2P_MAINNET=18111
 PORT_RPC_MAINNET=18110
@@ -159,42 +159,49 @@ fi
 # 4. Binary Installation
 echo ""
 echo -e "${CYAN}[*] Provisioning Zyanya GhostDAG binaries...${RESET}"
-RELEASE_BASE="https://github.com/scotthawk-maker/zyanya/releases/latest/download"
-TARBALL="zyanya-${OS}-${ARCH}.tar.gz"
+REPO="scotthawk-maker/zyanya"
+# Release assets are named zyanya-<tag>-<os>-<arch>.tar.gz (scripts/package_release.py) and unpack into a folder of that name.
+TAG="${ZYANYA_VERSION:-$(curl -sSfL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null | grep -m1 '"tag_name"' | cut -d'"' -f4 || true)}"
+BUNDLE="zyanya-${TAG}-${OS}-${ARCH}"
+TARBALL="${BUNDLE}.tar.gz"
+RELEASE_BASE="https://github.com/${REPO}/releases/download/${TAG}"
 TEMP_DIR="$(mktemp -d)"
+BINS="zyanyad zyanya-wallet zyanya-tui-wallet zyanya-miner zyanya-query"
 
 DOWNLOAD_SUCCESS=false
-if command -v curl >/dev/null 2>&1; then
-    if curl -sSfL -o "${TEMP_DIR}/${TARBALL}" "${RELEASE_BASE}/${TARBALL}" 2>/dev/null; then
-        DOWNLOAD_SUCCESS=true
+if [ -n "$TAG" ] && command -v curl >/dev/null 2>&1; then
+    if curl -sSfL -o "${TEMP_DIR}/${TARBALL}" "${RELEASE_BASE}/${TARBALL}" 2>/dev/null &&
+       curl -sSfL -o "${TEMP_DIR}/${TARBALL}.sha256" "${RELEASE_BASE}/${TARBALL}.sha256" 2>/dev/null; then
+        EXPECTED="$(awk '{print $1}' "${TEMP_DIR}/${TARBALL}.sha256")"
+        ACTUAL="$(sha256sum "${TEMP_DIR}/${TARBALL}" | awk '{print $1}')"
+        if [ -n "$EXPECTED" ] && [ "$EXPECTED" = "$ACTUAL" ]; then
+            DOWNLOAD_SUCCESS=true
+        else
+            echo -e "${RED}[!] SHA256 mismatch for ${TARBALL} (expected ${EXPECTED:-none}, got ${ACTUAL}). Not installing it.${RESET}"
+            rm -rf "${TEMP_DIR}"
+            exit 1
+        fi
     fi
 fi
 
 if [ "$DOWNLOAD_SUCCESS" = true ]; then
-    echo -e "${GREEN}[✓] Downloaded release bundle: ${TARBALL}${RESET}"
+    echo -e "${GREEN}[✓] Downloaded and verified (SHA256) release bundle: ${TARBALL}${RESET}"
     tar -xzf "${TEMP_DIR}/${TARBALL}" -C "${TEMP_DIR}"
-    install -m 755 "${TEMP_DIR}/zyanyad" "${INSTALL_DIR}/zyanyad"
-    install -m 755 "${TEMP_DIR}/zyanya-cli" "${INSTALL_DIR}/zyanya-cli"
-    [ -f "${TEMP_DIR}/zyanya-miner" ] && install -m 755 "${TEMP_DIR}/zyanya-miner" "${INSTALL_DIR}/zyanya-miner"
-    [ -f "${TEMP_DIR}/zyanya-wallet" ] && install -m 755 "${TEMP_DIR}/zyanya-wallet" "${INSTALL_DIR}/zyanya-wallet"
-    echo -e "${YELLOW}[i] Pre-built binary package not found on latest GitHub release.${RESET}"
+    install -m 755 "${TEMP_DIR}/${BUNDLE}/zyanyad" "${INSTALL_DIR}/zyanyad"
+    for b in $BINS; do [ -f "${TEMP_DIR}/${BUNDLE}/${b}" ] && install -m 755 "${TEMP_DIR}/${BUNDLE}/${b}" "${INSTALL_DIR}/${b}"; done
+else
+    echo -e "${YELLOW}[i] No pre-built ${OS}-${ARCH} bundle found on the latest GitHub release (${TAG:-unknown}).${RESET}"
     LOCAL_BUILD="${ZYANYA_LOCAL_BUILD:-./target/release}"
     if [ -f "${LOCAL_BUILD}/zyanyad" ]; then
         echo -e "${GREEN}[✓] Found locally compiled binaries in ${LOCAL_BUILD}! Copying...${RESET}"
-        cp "${LOCAL_BUILD}/zyanyad" "${INSTALL_DIR}/zyanyad"
-        cp "${LOCAL_BUILD}/zyanya-cli" "${INSTALL_DIR}/zyanya-cli"
-        [ -f "${LOCAL_BUILD}/zyanya-miner" ] && cp "${LOCAL_BUILD}/zyanya-miner" "${INSTALL_DIR}/zyanya-miner"
-        [ -f "${LOCAL_BUILD}/zyanya-wallet" ] && cp "${LOCAL_BUILD}/zyanya-wallet" "${INSTALL_DIR}/zyanya-wallet"
-        chmod +x "${INSTALL_DIR}/zyanyad" "${INSTALL_DIR}/zyanya-cli"
+        for b in $BINS; do [ -f "${LOCAL_BUILD}/${b}" ] && install -m 755 "${LOCAL_BUILD}/${b}" "${INSTALL_DIR}/${b}"; done
     elif command -v cargo >/dev/null 2>&1; then
-        echo -e "${CYAN}[*] Building from source using cargo...${RESET}"
-        git clone --depth 1 https://github.com/scotthawk-maker/zyanya.git "${TEMP_DIR}/zyanya-src"
-        cd "${TEMP_DIR}/zyanya-src"
-        cargo build --release --bin zyanyad --bin zyanya-cli --bin zyanya-miner --bin zyanya-wallet
-        install -m 755 target/release/zyanyad "${INSTALL_DIR}/zyanyad"
-        install -m 755 target/release/zyanya-cli "${INSTALL_DIR}/zyanya-cli"
-        install -m 755 target/release/zyanya-miner "${INSTALL_DIR}/zyanya-miner"
-        [ -f target/release/zyanya-wallet ] && install -m 755 target/release/zyanya-wallet "${INSTALL_DIR}/zyanya-wallet"
+        echo -e "${CYAN}[*] Building from source using cargo (this takes 15-30 minutes)...${RESET}"
+        git clone --depth 1 "https://github.com/${REPO}.git" "${TEMP_DIR}/zyanya-src"
+        (cd "${TEMP_DIR}/zyanya-src" && cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-tui-wallet --bin zyanya-query)
+        for b in zyanyad zyanya-wallet zyanya-tui-wallet zyanya-query; do install -m 755 "${TEMP_DIR}/zyanya-src/target/release/${b}" "${INSTALL_DIR}/${b}"; done
+        echo -e "${YELLOW}[i] The CPU miner is not built from this repo; get zyanya-miner from the release bundle.${RESET}"
+    else
         echo -e "${RED}[!] Could not locate pre-built binaries or cargo toolchain.${RESET}"
         echo -e "    Please install Rust via 'curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh'"
         rm -rf "${TEMP_DIR}"
@@ -205,7 +212,7 @@ rm -rf "${TEMP_DIR}"
 
 echo -e "${GREEN}[✓] Installed binaries:${RESET}"
 echo "    - ${INSTALL_DIR}/zyanyad"
-echo "    - ${INSTALL_DIR}/zyanya-cli"
+[ -f "${INSTALL_DIR}/zyanya-query" ] && echo "    - ${INSTALL_DIR}/zyanya-query"
 [ -f "${INSTALL_DIR}/zyanya-miner" ] && echo "    - ${INSTALL_DIR}/zyanya-miner"
 [ -f "${INSTALL_DIR}/zyanya-wallet" ] && echo "    - ${INSTALL_DIR}/zyanya-wallet"
 # 5. Configuration Setup
@@ -223,8 +230,7 @@ rpclisten=[::1]:$([ "$NETWORK" = "testnet-10" ] && echo $PORT_RPC_TESTNET || ech
 $([ "$NETWORK" = "testnet-10" ] && echo "testnet=1" || echo "# mainnet=1")
 
 # Canonical IPv6 Seeds
-addpeer=[2600:1f13:955:2001:5a4a:c577:fa93:6e6f]:${TARGET_PORT}
-addpeer=[2600:1f13:955:2001:99a1:b6b4:46d8:53f4]:${TARGET_PORT}
+addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:${TARGET_PORT}
 
 # Performance & Logging
 logdir=${CONF_DIR}/logs
@@ -291,7 +297,7 @@ echo -e "${CYAN}💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark${RESE
 echo "--------------------------------------------------------"
 
 ADDRESS_FILE="${CONF_DIR}/pioneer_address.txt"
-WALLET_BIN="${INSTALL_DIR}/zyanya-wallet"
+WALLET_BIN="${INSTALL_DIR}/zyanya-tui-wallet"  # zyanya-wallet is the interactive CLI; --generate-key lives in the TUI wallet
 PIONEER_ADDR="${WALLET_ADDRESS}"
 
 if [ -z "${PIONEER_ADDR}" ] && [ -f "${ADDRESS_FILE}" ]; then
@@ -370,9 +376,9 @@ echo -e "${GREEN}[✓] 2.00000000 ZYAN Liquid Gas Deposited (Ready for immediate
 echo -e "${GREEN}[✓] 8.00000000 ZYAN Staked in Protocol Fee Vault (Earning 0.3% AMM DEX Fee Yield)${RESET}"
 echo -e "${YELLOW}${BOLD}[★] GENESIS PIONEER STREAK: ACTIVE (Proof-of-Relay & Uptime Multipliers Enabled)${RESET}"
 echo "--------------------------------------------------------"
-echo -e "• Check node status:      ${CYAN}${INSTALL_DIR}/zyanya-cli get-info${RESET}"
-echo -e "• Check peer connections: ${CYAN}${INSTALL_DIR}/zyanya-cli get-connected-peer-info${RESET}"
-echo -e "• Check DAG sync metrics: ${CYAN}${INSTALL_DIR}/zyanya-cli get-block-dag-info${RESET}"
+echo -e "• Check node status:      ${CYAN}${INSTALL_DIR}/zyanya-query get-info${RESET}"
+echo -e "• Check peer connections: ${CYAN}${INSTALL_DIR}/zyanya-query get-connected-peer-info${RESET}"
+echo -e "• Check DAG sync metrics: ${CYAN}${INSTALL_DIR}/zyanya-query get-dag-info${RESET}"
 echo -e "• Wallet Management:      ${CYAN}${INSTALL_DIR}/zyanya-wallet${RESET}"
 echo -e "• Configuration path:     ${CYAN}${CONF_FILE}${RESET}"
 echo "========================================================"

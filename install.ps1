@@ -1,7 +1,7 @@
 ﻿# ==============================================================================
 # Zyanya GhostDAG L1 - Windows Headless One-Liner Installer & Node Provisioner
-# Usage: irm https://zyanya.org/install.ps1 | iex
-# Options: & ([scriptblock]::Create((irm https://zyanya.org/install.ps1))) -Testnet
+# Usage: irm https://raw.githubusercontent.com/scotthawk-maker/zyanya/main/install.ps1 | iex
+# Options: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/scotthawk-maker/zyanya/main/install.ps1))) -Testnet
 # ==============================================================================
 [CmdletBinding()]
 param (
@@ -15,8 +15,7 @@ param (
 $ErrorActionPreference = "Stop"
 
 $SeedsIPv6 = @(
-    "2600:1f13:955:2001:5a4a:c577:fa93:6e6f",
-    "2600:1f13:955:2001:99a1:b6b4:46d8:53f4"
+    "2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2"  # zyanya-seed-us1, Vultr Chicago (testnet 18211), 2026-11-28
 )
 
 $PortP2P = if ($Testnet) { 18211 } else { 18111 }
@@ -146,21 +145,43 @@ $ConfFile = Join-Path $ConfDir "zyanya.conf"
 # 5. Provision Binaries
 Write-Host ""
 Write-Host "[*] Provisioning Zyanya GhostDAG Windows binaries..." -ForegroundColor Cyan
-$ZipFile = Join-Path $env:TEMP "zyanya-windows-x86_64.zip"
-$ReleaseUrl = "https://github.com/scotthawk-maker/zyanya/releases/latest/download/zyanya-windows-x86_64.zip"
+# Release assets are named zyanya-<tag>-windows-x64.zip (scripts/package_release.py) and unpack into a folder of that name.
+$Repo = "scotthawk-maker/zyanya"
+$Tag = $env:ZYANYA_VERSION
+if (-not $Tag) {
+    try { $Tag = (Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -TimeoutSec 15).tag_name } catch { $Tag = $null }
+}
+$Bundle = "zyanya-$Tag-windows-x64"
+$ZipFile = Join-Path $env:TEMP "$Bundle.zip"
+$ReleaseUrl = "https://github.com/$Repo/releases/download/$Tag/$Bundle.zip"
 
 $DownloadSuccess = $false
-try {
-    Invoke-WebRequest -Uri $ReleaseUrl -OutFile $ZipFile -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
-    $DownloadSuccess = $true
-} catch {
-    $DownloadSuccess = $false
+if ($Tag) {
+    try {
+        Invoke-WebRequest -Uri $ReleaseUrl -OutFile $ZipFile -UseBasicParsing -TimeoutSec 120 -ErrorAction Stop
+        $ShaFile = "$ZipFile.sha256"
+        Invoke-WebRequest -Uri "$ReleaseUrl.sha256" -OutFile $ShaFile -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+        $Expected = ((Get-Content $ShaFile -Raw).Trim() -split '\s+')[0]
+        Remove-Item $ShaFile -Force
+        $Actual = (Get-FileHash -Algorithm SHA256 $ZipFile).Hash
+        if ($Expected -and ($Expected -ieq $Actual)) {
+            $DownloadSuccess = $true
+        } else {
+            Write-Host "[!] SHA256 mismatch for $Bundle.zip (expected $Expected, got $Actual). Not installing it." -ForegroundColor Red
+            Remove-Item $ZipFile -Force -ErrorAction SilentlyContinue
+            exit 1
+        }
+    } catch {
+        $DownloadSuccess = $false
+    }
 }
 
 if ($DownloadSuccess) {
-    Write-Host "[✓] Downloaded release archive from GitHub." -ForegroundColor Green
-    Expand-Archive -Path $ZipFile -DestinationPath $BinDir -Force
-    Remove-Item $ZipFile -Force
+    Write-Host "[✓] Downloaded and verified (SHA256) release archive $Bundle.zip from GitHub." -ForegroundColor Green
+    $Unpack = Join-Path $env:TEMP "zyanya-unpack"
+    Expand-Archive -Path $ZipFile -DestinationPath $Unpack -Force
+    Copy-Item (Join-Path $Unpack "$Bundle\*.exe") $BinDir -Force
+    Remove-Item $ZipFile, $Unpack -Recurse -Force
 } else {
     Write-Host "[i] Release zip not found on latest GitHub release." -ForegroundColor Yellow
     Write-Host "[*] Checking local workspace binaries..." -ForegroundColor Cyan
@@ -169,7 +190,7 @@ if ($DownloadSuccess) {
     if (Test-Path "$LocalRelease\zyanyad.exe") {
         Copy-Item "$LocalRelease\zyanyad.exe" $BinDir -Force
         if (Test-Path "$LocalRelease\zyanya-query.exe") { Copy-Item "$LocalRelease\zyanya-query.exe" $BinDir -Force }
-        if (Test-Path "$LocalRelease\zyanya-cli.exe") { Copy-Item "$LocalRelease\zyanya-cli.exe" $BinDir -Force }
+        if (Test-Path "$LocalRelease\zyanya-tui-wallet.exe") { Copy-Item "$LocalRelease\zyanya-tui-wallet.exe" $BinDir -Force }
         if (Test-Path "$LocalRelease\zyanya-wallet.exe") { Copy-Item "$LocalRelease\zyanya-wallet.exe" $BinDir -Force }
         if (Test-Path "$LocalRelease\zyanya-explorer.exe") { Copy-Item "$LocalRelease\zyanya-explorer.exe" $BinDir -Force }
         if (Test-Path "$LocalRelease\zyanya-miner.exe") { Copy-Item "$LocalRelease\zyanya-miner.exe" $BinDir -Force }
@@ -192,8 +213,7 @@ rpclisten=[::1]:$PortRPC
 $NetConfigLine
 
 # Canonical IPv6 Seeds
-addpeer=[2600:1f13:955:2001:5a4a:c577:fa93:6e6f]:$PortP2P
-addpeer=[2600:1f13:955:2001:99a1:b6b4:46d8:53f4]:$PortP2P
+addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:$PortP2P
 
 # Performance & Logging
 logdir=$ConfDir\logs
@@ -219,7 +239,7 @@ Write-Host "--------------------------------------------------------" -Foregroun
 Write-Host "💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark" -ForegroundColor Cyan
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
 
-$WalletExe = Join-Path $BinDir "zyanya-wallet.exe"
+$WalletExe = Join-Path $BinDir "zyanya-tui-wallet.exe"  # --generate-key lives in the TUI wallet
 $AddressFile = Join-Path $ConfDir "pioneer_address.txt"
 $PioneerAddress = $WalletAddress
 
@@ -334,8 +354,8 @@ Write-Host "[✓] 8.00000000 ZYAN Staked in Protocol Fee Vault (Earning 0.3% AMM
 Write-Host "[★] GENESIS PIONEER STREAK: ACTIVE (Proof-of-Relay & Uptime Multipliers Enabled)" -ForegroundColor Yellow
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
 Write-Host "• Start Node Daemon:      zyanyad --configfile=$ConfFile" -ForegroundColor White
-Write-Host "• Query Node Status:      zyanya-cli get-info" -ForegroundColor White
-Write-Host "• Query Connected Peers:  zyanya-cli get-connected-peer-info" -ForegroundColor White
+Write-Host "• Query Node Status:      zyanya-query --testnet get-info" -ForegroundColor White
+Write-Host "• Query Connected Peers:  zyanya-query --testnet get-connected-peer-info" -ForegroundColor White
 Write-Host "• Wallet Management:      zyanya-wallet" -ForegroundColor White
 Write-Host "• Configuration file:     $ConfFile" -ForegroundColor White
 Write-Host "========================================================" -ForegroundColor Green

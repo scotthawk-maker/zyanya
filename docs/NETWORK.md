@@ -49,7 +49,7 @@ Each domain resolves exclusively to IPv6 `AAAA` records of active high-uptime se
 Zyanya operates dedicated anchor nodes strategically positioned across 3 global regions:
 
 1. 🇺🇸 **US East Anchor (Homelab Core / Virginia)**:
-   - Primary Seed Node: `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18111`
+   - Primary Seed Node: (mainnet seeds: announced at launch)
    - Latency to EU: ~96 ms
 2. 🇬🇧 **London Relay (Vultr Canary Wharf - Western Europe)**:
    - European Seed Node: Port `18111` (P2P)
@@ -64,11 +64,10 @@ Zyanya operates dedicated anchor nodes strategically positioned across 3 global 
 
 ### Mainnet Node Launch
 ```bash
-# Launch with explicit IPv6 binding and bootstrap seed
+# Launch with explicit IPv6 binding (mainnet seeds are announced at launch)
 ./zyanyad \
   --listen=[::]:18111 \
-  --rpclisten=[::]:18110 \
-  --connect=[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18111 \
+  --rpclisten=127.0.0.1:18110 \
   --utxoindex
 ```
 
@@ -76,8 +75,8 @@ Zyanya operates dedicated anchor nodes strategically positioned across 3 global 
 ```bash
 ./zyanyad --testnet \
   --listen=[::]:18211 \
-  --rpclisten=[::]:18210 \
-  --connect=[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18211 \
+  --rpclisten=127.0.0.1:18210 \
+  --addpeer=[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211 \
   --utxoindex
 ```
 

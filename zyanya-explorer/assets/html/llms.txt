@@ -54,8 +54,8 @@ Deploy & Invoke tools:
 - token-transfer: Transfer custom tokens to a recipient address
 
 ## Networks
-- Testnet (public): Seed at [2606:8ac0:2615:79aa:1a66:daff:fe99:31f7]:18211
-- RPC: [2606:8ac0:2615:79aa:1a66:daff:fe99:31f7]:18210
+- Testnet (public): Seed at [2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211
+- RPC: 127.0.0.1:18210 (your own node)
 - Explorer: https://testnet.zyanya.scottcloudhawk.org/
 - GitHub: https://github.com/scotthawk-maker/zyanya
 
