@@ -389,7 +389,9 @@ pub const MAINNET_PARAMS: Params = Params {
     pre_deflationary_phase_base_subsidy: 5_000_000_000,
     coinbase_maturity: 100,
     skip_proof_of_work: false,
-    max_block_level: 225,
+    // level = max_block_level - bits(pow). Genesis target is 2^249 and CPU AstroBWTv3 keeps pow near 2^226..2^249,
+    // so 225 would put every block on level 0 (the testnet failure fixed in 830b219). 250 matches testnet.
+    max_block_level: 250,
     pruning_proof_m: 1000,
 
     payload_activation: ForkActivation::new(0),
@@ -669,6 +671,7 @@ mod tests {
         // 3. Consensus params
         assert_eq!(params.ghostdag_k, 18, "GhostDAG K must be 18");
         assert_eq!(params.bps(), 1, "BPS must be 1 at launch");
+        assert_eq!(params.max_block_level, 250, "CPU-difficulty mainnet needs 250 so blocks spread over proof levels");
         assert_eq!(params.deflationary_phase_daa_score, 31_449_600, "Deflationary phase must be 1 year (31,449,600 DAA score)");
         assert_eq!(params.pre_deflationary_phase_base_subsidy, 5_000_000_000, "Base subsidy must be 50 ZYAN (5,000,000,000 sompi)");
 
