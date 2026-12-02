@@ -25,7 +25,7 @@ pub fn register_link_matchers(cli: &Arc<ZyanyaNodeCli>) -> Result<()> {
         })),
     )?;
 
-    // addresses (open,copy) https://explorer.zyanya-network.org/addresses/
+    // addresses (open,copy) https://explorer.zyanya.dev/addresses/
     let cli_ = cli.clone();
     cli.term().register_link_matcher(
         &js_sys::RegExp::new(r"(zyanya|zyanyatest):\S+", "i"),
@@ -34,7 +34,7 @@ pub fn register_link_matchers(cli: &Arc<ZyanyaNodeCli>) -> Result<()> {
                 if uri.starts_with("zyanyatest") {
                     cli_.term().writeln("testnet addresses can not be currently looked up with the block explorer");
                 } else {
-                    let url = format!("https://explorer.zyanya-network.org/addresses/{uri}");
+                    let url = format!("https://explorer.zyanya.dev/addresses/{uri}");
                     if is_nw() {
                         nw_sys::shell::open_external(&url);
                     } else {
@@ -47,7 +47,7 @@ pub fn register_link_matchers(cli: &Arc<ZyanyaNodeCli>) -> Result<()> {
         })),
     )?;
 
-    // blocks (open,copy) https://explorer.zyanya-network.org/blocks/
+    // blocks (open,copy) https://explorer.zyanya.dev/blocks/
     let cli_ = cli.clone();
     cli.term().register_link_matcher(
         &js_sys::RegExp::new(r"(block|pool):?\s+[0-9a-fA-F]{64}", "i"),
@@ -56,7 +56,7 @@ pub fn register_link_matchers(cli: &Arc<ZyanyaNodeCli>) -> Result<()> {
             let uri = re.replace(text, "");
 
             if modifiers.ctrl || modifiers.meta {
-                nw_sys::shell::open_external(&format!("https://explorer.zyanya-network.org/blocks/{uri}"));
+                nw_sys::shell::open_external(&format!("https://explorer.zyanya.dev/blocks/{uri}"));
             } else {
                 write_to_clipboard(&cli_, uri.to_string().as_str());
             }
@@ -72,7 +72,7 @@ pub fn register_link_matchers(cli: &Arc<ZyanyaNodeCli>) -> Result<()> {
             let uri = re.replace(text, "");
 
             if modifiers.ctrl || modifiers.meta {
-                nw_sys::shell::open_external(&format!("https://explorer.zyanya-network.org/txs/{uri}"));
+                nw_sys::shell::open_external(&format!("https://explorer.zyanya.dev/txs/{uri}"));
             } else {
                 write_to_clipboard(&cli_, uri.to_string().as_str());
             }

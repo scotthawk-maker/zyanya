@@ -68,14 +68,14 @@ impl Account {
                     tprintln!(ctx, "");
                     ctx.term().help(
                         &[
-                            ("account import legacy-data", "Import Zyanya Desktop keydata file or Zyanya Network Web Wallet: https://wallet.zyanya-network.org/ data on the same domain"),
+                            ("account import legacy-data", "Import Zyanya Desktop keydata file or Zyanya Network Web Wallet: https://wallet.zyanya.dev/ data on the same domain"),
                             (
                                 "account import mnemonic bip32",
                                 "Import Bip32 (12 or 24 word mnemonics used by zyanyawallet, zyanya-mobile etc.)",
                             ),
                             (
                                 "account import mnemonic legacy",
-                                "Import accounts 12 word mnemonic used by legacy applications (Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya-network.org/)",
+                                "Import accounts 12 word mnemonic used by legacy applications (Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya.dev/)",
                             ),
                             (
                                 "account import mnemonic multisig [additional keys]",
@@ -146,7 +146,7 @@ impl Account {
                         if argv.is_empty() {
                             tprintln!(ctx, "Usage: 'account import mnemonic <bip32|legacy|multisig>'");
                             tprintln!(ctx, "Please specify the mnemonic type");
-                            tprintln!(ctx, "Please use 'legacy' for 12-word Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya-network.org/ mnemonics\r\n");
+                            tprintln!(ctx, "Please use 'legacy' for 12-word Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya.dev/ mnemonics\r\n");
                             return Ok(());
                         }
 
@@ -250,7 +250,7 @@ impl Account {
                 (
                     "import <import-type> [<key-type> [extra keys]]",
                     "Import accounts from a private key using 24 or 12 word mnemonic or legacy data \
-                (Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya-network.org/). Use 'account import' for additional help.",
+                (Zyanya Desktop and Zyanya Network Web Wallet: https://wallet.zyanya.dev/). Use 'account import' for additional help.",
                 ),
                 ("name <name>", "Name or rename the selected account (use 'remove' to remove the name"),
                 ("scan [<derivations>] or scan [<start>] [<derivations>]", "Scan extended address derivation chain (legacy accounts)"),

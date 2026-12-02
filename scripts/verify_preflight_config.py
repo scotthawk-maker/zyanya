@@ -449,13 +449,13 @@ class PreflightValidator:
             params_content = PARAMS_RS.read_text(encoding="utf-8")
             self.check(
                 "MAINNET_PARAMS defines official DNS seeders",
-                "mainnet-dnsseed-1.zyanya-network.org" in params_content and "mainnet-dnsseed-2.zyanya-network.org" in params_content,
-                "Official seeders present: mainnet-dnsseed-1, mainnet-dnsseed-2"
+                "mainnet-seed.zyanya.dev" in params_content and "zyanya-network" not in params_content,
+                "Official seeder present: mainnet-seed.zyanya.dev, no unregistered zyanya-network names"
             )
             self.check(
                 "TESTNET_PARAMS defines official DNS seeders",
-                "testnet-dnsseed-1.zyanya-network.org" in params_content and "testnet-dnsseed-2.zyanya-network.org" in params_content,
-                "Official seeders present: testnet-dnsseed-1, testnet-dnsseed-2"
+                "testnet-seed.zyanya.dev" in params_content,
+                "Official seeder present: testnet-seed.zyanya.dev"
             )
 
         # Check docs/NETWORK.md specification

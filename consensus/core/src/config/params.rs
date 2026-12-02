@@ -336,10 +336,8 @@ impl From<NetworkId> for Params {
 
 pub const MAINNET_PARAMS: Params = Params {
     dns_seeders: &[
-        // Official DNS seeders.
-        "mainnet-dnsseed-1.zyanya-network.org",
-        "mainnet-dnsseed-2.zyanya-network.org",
-        "mainnet-dnsseed-3.zyanya-network.xyz",
+        // Official DNS seed: AAAA records of live mainnet seed nodes (zyanya.dev, registered 2026-12-02).
+        "mainnet-seed.zyanya.dev",
     ],
     net: NetworkId::new(NetworkType::Mainnet),
     genesis: MAINNET_GENESIS,
@@ -403,7 +401,8 @@ pub const MAINNET_PARAMS: Params = Params {
 pub const TESTNET_PARAMS: Params = Params {
     dns_seeders: &[
         // Testnet-10 seed name: AAAA records of live seed nodes (zyanya-seed-us1 first, 2026-11-28).
-        // The zyanya-network.org/.xyz names were never registered.
+        // The scottcloudhawk.org name stays for builds released before zyanya.dev.
+        "testnet-seed.zyanya.dev",
         "testnet-seed.zyanya.scottcloudhawk.org",
     ],
     net: NetworkId::with_suffix(NetworkType::Testnet, 10),
@@ -468,9 +467,7 @@ pub const TESTNET_PARAMS: Params = Params {
 
 pub const TESTNET11_PARAMS: Params = Params {
     dns_seeders: &[
-        // Official DNS seeders.
-        "testnet11-dnsseed-1.zyanya-network.org",
-        "testnet11-dnsseed-2.zyanya-network.org",
+        "testnet11-seed.zyanya.dev",
     ],
     net: NetworkId::with_suffix(NetworkType::Testnet, 11),
     genesis: TESTNET11_GENESIS,
