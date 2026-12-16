@@ -122,6 +122,21 @@ pub async fn api_info_handler(State(client): State<Arc<RpcClientManager>>) -> Re
     }
 }
 
+pub async fn api_stats_handler(State(client): State<Arc<RpcClientManager>>) -> Response {
+    match client.get_stats(is_write_enabled()).await {
+        Ok(stats) => Json(stats).into_response(),
+        Err(err) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(serde_json::json!({ "status": "degraded", "error": err })),
+        )
+            .into_response(),
+    }
+}
+
+pub async fn healthz_handler() -> Response {
+    Json(serde_json::json!({ "status": "ok" })).into_response()
+}
+
 pub async fn api_blocks_handler(State(client): State<Arc<RpcClientManager>>) -> Response {
     match client.get_recent_blocks(20).await {
         Ok(blocks) => Json(blocks).into_response(),
@@ -322,10 +337,12 @@ pub async fn api_dex_handler(State(client): State<Arc<RpcClientManager>>, Query(
     }
 }
 
-fn check_write_enabled() -> Result<(), Response> {
-    let enabled = std::env::var("ZYANYA_EXPLORER_ENABLE_WRITE").map(|v| v == "1" || v.eq_ignore_ascii_case("true")).unwrap_or(false);
+pub fn is_write_enabled() -> bool {
+    std::env::var("ZYANYA_EXPLORER_ENABLE_WRITE").map(|v| v == "1" || v.eq_ignore_ascii_case("true")).unwrap_or(false)
+}
 
-    if !enabled {
+fn check_write_enabled() -> Result<(), Response> {
+    if !is_write_enabled() {
         Err((
             StatusCode::SERVICE_UNAVAILABLE,
             Json(serde_json::json!({
@@ -1173,6 +1190,8 @@ mod tests {
     use super::*;
     use zyanya_wallet_core::session::{ScopedSessionKey, SessionPolicy};
 
+    static ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
     fn test_client_manager() -> Arc<RpcClientManager> {
         Arc::new(RpcClientManager::new("127.0.0.1:18610".to_string()))
     }
@@ -1264,6 +1283,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_session_spend_policy_fail_closed_enforcement() {
+        let _env_guard = ENV_LOCK.lock().await;
         std::env::set_var("ZYANYA_EXPLORER_ENABLE_WRITE", "1");
         let client = test_client_manager();
         let now = std::time::SystemTime::now()
@@ -1400,6 +1420,90 @@ mod tests {
         let (code_f, msg_f) = res_f.unwrap_err();
         assert_eq!(code_f, -32003, "Expired key must fail with -32003");
         assert!(msg_f.contains("Session key has expired"));
+        std::env::set_var("ZYANYA_EXPLORER_ENABLE_WRITE", "0");
+    }
+
+    #[tokio::test]
+    async fn test_write_endpoints_fail_closed_when_disabled() {
+        let _env_guard = ENV_LOCK.lock().await;
+        std::env::set_var("ZYANYA_EXPLORER_ENABLE_WRITE", "0");
+        assert!(!is_write_enabled());
+
+        let client = test_client_manager();
+        let resp_deploy = api_deploy_contract_handler(
+            State(client.clone()),
+            Json(DeployContractReq { bytecode: "00".to_string(), gas: None }),
+        )
+        .await;
+        assert_eq!(resp_deploy.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let resp_token = api_unsigned_deploy_token_handler(
+            State(client.clone()),
+            Json(UnsignedDeployTokenReq {
+                address: "zyanyatest:qq".to_string(),
+                name: "T".to_string(),
+                symbol: "T".to_string(),
+                supply: Some(1000),
+                slope: None,
+                description: None,
+                twitter: None,
+                telegram: None,
+                website: None,
+                icon_base64: None,
+                gas: None,
+            }),
+        )
+        .await;
+        assert_eq!(resp_token.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let resp_submit = api_submit_signed_tx_handler(
+            State(client.clone()),
+            Json(SubmitSignedTxReq { unsigned_tx: String::new(), signatures: vec![] }),
+        )
+        .await;
+        assert_eq!(resp_submit.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let resp_stake = api_stake_handler(
+            State(client.clone()),
+            Json(StakeReq {
+                user: None,
+                address: None,
+                amount: Some(1.0),
+                amount_sompi: None,
+                amountSompi: None,
+                covenant_days: None,
+                covenantDays: None,
+            }),
+        )
+        .await;
+        assert_eq!(resp_stake.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let err_spark = execute_mcp_tool(
+            &client,
+            "zyanya_claim_genesis_spark",
+            serde_json::json!({ "node_p2p_id": "n1", "wallet_address": "zyanyatest:qq" }),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(err_spark.0, -32003);
+
+        let err_send = execute_mcp_tool(
+            &client,
+            "zyanya_send_transaction",
+            serde_json::json!({ "recipient": "zyanyatest:qq", "amount_sompi": 1000 }),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(err_send.0, -32003);
+    }
+
+    #[tokio::test]
+    async fn test_healthz_and_stats_readonly() {
+        let resp_health = healthz_handler().await;
+        assert_eq!(resp_health.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(resp_health.into_body(), 1024).await.unwrap();
+        let val: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(val["status"], "ok");
     }
 }
 

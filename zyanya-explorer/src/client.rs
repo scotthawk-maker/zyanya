@@ -250,6 +250,28 @@ pub struct RpcClientManager {
     pub dex_path: String,
     /// In-memory rolling 24-hour spend velocity store per session_id (current_spent, window_start).
     pub session_velocities: Arc<tokio::sync::Mutex<std::collections::HashMap<String, (u64, u64)>>>,
+    pub stats_only: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NodeStats {
+    pub status: String,
+    pub mode: String,
+    pub network: String,
+    pub server_version: String,
+    pub is_synced: bool,
+    pub block_count: u64,
+    pub header_count: u64,
+    pub virtual_daa_score: u64,
+    pub difficulty: f64,
+    pub network_hashes_per_second: u64,
+    pub past_median_time: u64,
+    pub sink_hash: String,
+    pub peer_count: usize,
+    pub mempool_size: u64,
+    pub coin_supply_zyan: f64,
+    pub max_supply_zyan: f64,
+    pub write_enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -420,6 +442,31 @@ pub struct DagGraphData {
 }
 
 impl RpcClientManager {
+    pub fn with_stats_only(rpc_url: String, stats_only: bool) -> Self {
+        if !stats_only {
+            return Self::new(rpc_url);
+        }
+        Self {
+            rpc_url,
+            client: Arc::new(RwLock::new(None)),
+            metadata_store: Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
+            metadata_hash_store: Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
+            metadata_path: String::new(),
+            icons_dir: String::new(),
+            staking_state: Arc::new(tokio::sync::Mutex::new(StakingState {
+                vault_address: String::new(),
+                total_staked_sompi: 0,
+                total_rewards_distributed_sompi: 0,
+                user_positions: std::collections::HashMap::new(),
+            })),
+            staking_path: String::new(),
+            dex_pools: Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
+            dex_path: String::new(),
+            session_velocities: Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
+            stats_only: true,
+        }
+    }
+
     pub fn new(rpc_url: String) -> Self {
         let metadata_path = std::env::var("ZYANYA_TOKEN_METADATA_PATH").unwrap_or_else(|_| "token-metadata.json".to_string());
         let staking_path = std::env::var("ZYANYA_STAKING_STATE_PATH").unwrap_or_else(|_| "staking-state.json".to_string());
@@ -560,6 +607,7 @@ impl RpcClientManager {
             dex_pools: Arc::new(tokio::sync::Mutex::new(dex_pools)),
             dex_path,
             session_velocities: Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
+            stats_only: false,
         }
     }
 
@@ -697,6 +745,33 @@ impl RpcClientManager {
             mempool_size: info.mempool_size,
             coin_supply_zyan,
             max_supply_zyan,
+        })
+    }
+
+    pub async fn get_stats(&self, write_enabled: bool) -> Result<NodeStats, String> {
+        let info = self.get_dashboard().await?;
+        let client = self.ensure_connected().await?;
+        let network_hashes_per_second = client.estimate_network_hashes_per_second(1000, None).await.unwrap_or(0);
+        let mode = if self.stats_only { "stats-only" } else { "explorer" }.to_string();
+
+        Ok(NodeStats {
+            status: "ok".to_string(),
+            mode,
+            network: info.network,
+            server_version: info.server_version,
+            is_synced: info.is_synced,
+            block_count: info.block_count,
+            header_count: info.header_count,
+            virtual_daa_score: info.virtual_daa_score,
+            difficulty: info.difficulty,
+            network_hashes_per_second,
+            past_median_time: info.past_median_time,
+            sink_hash: info.sink_hash,
+            peer_count: info.peer_count,
+            mempool_size: info.mempool_size,
+            coin_supply_zyan: info.coin_supply_zyan,
+            max_supply_zyan: info.max_supply_zyan,
+            write_enabled: if self.stats_only { false } else { write_enabled },
         })
     }
 

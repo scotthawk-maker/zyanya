@@ -1,0 +1,23 @@
+[Unit]
+Description=Zyanya Seed Node Read-Only Stats Endpoint (/api/stats, /healthz)
+After=network-online.target zyanyad.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zyanya
+Group=zyanya
+# Enforced read-only: state-changing explorer endpoints remain disabled even if a full router runs.
+Environment=ZYANYA_EXPLORER_ENABLE_WRITE=0
+# For Mainnet, change --rpcserver to 127.0.0.1:18110. Testnet-10 default is 127.0.0.1:18210.
+ExecStart=/usr/local/bin/zyanya-explorer --stats-only --listen [::]:8099 --rpcserver 127.0.0.1:18210
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

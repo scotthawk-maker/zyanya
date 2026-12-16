@@ -82,6 +82,10 @@ struct Cli {
     /// Zyanya node gRPC server address (e.g. 127.0.0.1:18610 or [::1]:18610)
     #[arg(short, long, default_value = "127.0.0.1:18610")]
     rpcserver: String,
+
+    /// Expose only read-only /api/stats and /healthz (ideal for public seed nodes)
+    #[arg(long, default_value_t = false)]
+    stats_only: bool,
 }
 
 /// F-M-31: Same-origin CORS policy for the explorer API.
@@ -190,7 +194,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
 
-    let client_mgr = Arc::new(RpcClientManager::new(cli.rpcserver.clone()));
+    let client_mgr = Arc::new(RpcClientManager::with_stats_only(cli.rpcserver.clone(), cli.stats_only));
+    let write_state = if cli.stats_only || !is_write_enabled() { "disabled" } else { "ENABLED" };
+    println!(
+        " [*] Mode: {} | Explorer write endpoints: {}",
+        if cli.stats_only { "stats-only" } else { "explorer" },
+        write_state
+    );
 
     // Test connection
     match client_mgr.ensure_connected().await {
@@ -200,64 +210,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // F-L-29: per-IP rate limiter state (100 req/sec).
     let rate_limit_state: RateLimitState = Arc::new(Mutex::new(HashMap::new()));
-
-    let app = Router::new()
-        .route("/", get(landing_handler))
-        .route("/explorer", get(explorer_handler))
-        .route("/dag", get(dag_page_handler))
-        .route("/launch", get(launch_handler))
-        .route("/token/:address", get(token_handler))
-        .route("/token-icons/:filename", get(token_icon_handler))
-        .route("/tools", get(tools_handler))
-        .route("/testnet", get(testnet_handler))
-        .route("/future", get(future_handler))
-        .route("/agents", get(agents_handler))
-        .route("/docs", get(docs_handler))
-        .route("/llms.txt", get(llms_txt_handler))
-        .route("/llms.md", get(llms_md_handler))
-        .route("/mcp.json", get(mcp_json_handler))
-        .route("/mcp/rpc", post(mcp_rpc_handler).get(mcp_json_handler))
-        .route("/api/mcp/execute", post(mcp_rpc_handler))
-        .route("/webmcp.js", get(webmcp_js_handler))
-        .route("/style.css", get(style_css_handler))
-        .route("/shared.js", get(shared_js_handler))
-        .route("/brand/:asset", get(brand_asset_handler))
-        .route("/api/info", get(api_info_handler))
-        .route("/api/blocks", get(api_blocks_handler))
-        .route("/api/block/:hash", get(api_block_handler))
-        .route("/api/contract/:address/code", get(api_contract_code_handler))
-        .route("/api/contract/:address/state", get(api_contract_state_handler))
-        .route("/api/contracts", get(api_contracts_handler))
-        .route("/api/tokens", get(api_tokens_handler))
-        .route("/api/token/:address/metadata", get(token_metadata_handler))
-        .route("/api/dex", get(api_dex_handler).post(api_dex_reserves_post_handler))
-        .route("/api/dexes", get(api_dex_handler))
-        .route("/api/dag", get(api_dag_handler))
-        .route("/api/token-balance", get(api_token_balance_handler).post(api_token_balance_post_handler))
-        .route("/api/dex-reserves", get(api_dex_reserves_handler).post(api_dex_reserves_post_handler))
-        .route("/api/deploy-contract", post(api_deploy_contract_handler))
-        .route("/api/invoke-contract", post(api_invoke_contract_handler))
-        .route("/api/call-contract", post(api_call_contract_handler))
-        .route("/api/deploy-token", post(api_deploy_token_handler))
-        .route("/api/unsigned-deploy-token", post(api_unsigned_deploy_token_handler))
-        .route("/api/unsigned-buy", post(api_unsigned_buy_handler))
-        .route("/api/unsigned-sell", post(api_unsigned_sell_handler))
-        .route("/api/submit-signed-tx", post(api_submit_signed_tx_handler))
-        .route("/api/token-transfer", post(api_token_transfer_handler))
-        .route("/api/swap-on-dex", post(api_swap_on_dex_handler))
-        .route("/api/compile-contract", post(api_compile_contract_handler))
-        .route("/api/staking-info", get(api_staking_info_handler))
-        .route("/api/stake", post(api_stake_handler))
-        .route("/api/unstake", post(api_unstake_handler))
-        .route("/api/claim-rewards", post(api_claim_rewards_handler))
-        .route("/api/add-liquidity", post(api_add_liquidity_handler))
-        .route("/api/remove-liquidity", post(api_remove_liquidity_handler))
-        .with_state(client_mgr)
-        // F-M-31: enforce a same-origin CORS policy on all routes. Never emits
-        // `Access-Control-Allow-Origin: *`.
-        .layer(middleware::from_fn(security_headers))
-        .layer(middleware::from_fn_with_state(rate_limit_state.clone(), rate_limit))
-        .layer(middleware::from_fn(cors_same_origin));
+    let app = build_router(client_mgr, cli.stats_only, rate_limit_state);
 
     println!(" [*] Server running at http://{}/", cli.listen);
     println!("===============================================================");
@@ -265,4 +218,113 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await?;
 
     Ok(())
+}
+
+fn build_router(client_mgr: Arc<RpcClientManager>, stats_only: bool, rate_limit_state: RateLimitState) -> Router {
+    let routes = if stats_only {
+        Router::new()
+            .route("/api/stats", get(api_stats_handler))
+            .route("/healthz", get(healthz_handler))
+    } else {
+        Router::new()
+            .route("/", get(landing_handler))
+            .route("/explorer", get(explorer_handler))
+            .route("/dag", get(dag_page_handler))
+            .route("/launch", get(launch_handler))
+            .route("/token/:address", get(token_handler))
+            .route("/token-icons/:filename", get(token_icon_handler))
+            .route("/tools", get(tools_handler))
+            .route("/testnet", get(testnet_handler))
+            .route("/future", get(future_handler))
+            .route("/agents", get(agents_handler))
+            .route("/docs", get(docs_handler))
+            .route("/llms.txt", get(llms_txt_handler))
+            .route("/llms.md", get(llms_md_handler))
+            .route("/mcp.json", get(mcp_json_handler))
+            .route("/mcp/rpc", post(mcp_rpc_handler).get(mcp_json_handler))
+            .route("/api/mcp/execute", post(mcp_rpc_handler))
+            .route("/webmcp.js", get(webmcp_js_handler))
+            .route("/style.css", get(style_css_handler))
+            .route("/shared.js", get(shared_js_handler))
+            .route("/brand/:asset", get(brand_asset_handler))
+            .route("/api/info", get(api_info_handler))
+            .route("/api/stats", get(api_stats_handler))
+            .route("/healthz", get(healthz_handler))
+            .route("/api/blocks", get(api_blocks_handler))
+            .route("/api/block/:hash", get(api_block_handler))
+            .route("/api/contract/:address/code", get(api_contract_code_handler))
+            .route("/api/contract/:address/state", get(api_contract_state_handler))
+            .route("/api/contracts", get(api_contracts_handler))
+            .route("/api/tokens", get(api_tokens_handler))
+            .route("/api/token/:address/metadata", get(token_metadata_handler))
+            .route("/api/dex", get(api_dex_handler).post(api_dex_reserves_post_handler))
+            .route("/api/dexes", get(api_dex_handler))
+            .route("/api/dag", get(api_dag_handler))
+            .route("/api/token-balance", get(api_token_balance_handler).post(api_token_balance_post_handler))
+            .route("/api/dex-reserves", get(api_dex_reserves_handler).post(api_dex_reserves_post_handler))
+            .route("/api/deploy-contract", post(api_deploy_contract_handler))
+            .route("/api/invoke-contract", post(api_invoke_contract_handler))
+            .route("/api/call-contract", post(api_call_contract_handler))
+            .route("/api/deploy-token", post(api_deploy_token_handler))
+            .route("/api/unsigned-deploy-token", post(api_unsigned_deploy_token_handler))
+            .route("/api/unsigned-buy", post(api_unsigned_buy_handler))
+            .route("/api/unsigned-sell", post(api_unsigned_sell_handler))
+            .route("/api/submit-signed-tx", post(api_submit_signed_tx_handler))
+            .route("/api/token-transfer", post(api_token_transfer_handler))
+            .route("/api/swap-on-dex", post(api_swap_on_dex_handler))
+            .route("/api/compile-contract", post(api_compile_contract_handler))
+            .route("/api/staking-info", get(api_staking_info_handler))
+            .route("/api/stake", post(api_stake_handler))
+            .route("/api/unstake", post(api_unstake_handler))
+            .route("/api/claim-rewards", post(api_claim_rewards_handler))
+            .route("/api/add-liquidity", post(api_add_liquidity_handler))
+            .route("/api/remove-liquidity", post(api_remove_liquidity_handler))
+    };
+
+    routes
+        .with_state(client_mgr)
+        // F-M-31: enforce a same-origin CORS policy on all routes. Never emits
+        // `Access-Control-Allow-Origin: *`.
+        .layer(middleware::from_fn(security_headers))
+        .layer(middleware::from_fn_with_state(rate_limit_state, rate_limit))
+        .layer(middleware::from_fn(cors_same_origin))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    async fn send_raw_http(addr: SocketAddr, req_str: &str) -> String {
+        let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+        stream.write_all(req_str.as_bytes()).await.unwrap();
+        stream.flush().await.unwrap();
+        let mut buf = Vec::new();
+        stream.read_to_end(&mut buf).await.unwrap();
+        String::from_utf8_lossy(&buf).into_owned()
+    }
+
+    #[tokio::test]
+    async fn test_stats_only_router_surface() {
+        let listener = create_listener("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let client_mgr = Arc::new(RpcClientManager::with_stats_only("127.0.0.1:18610".to_string(), true));
+        let app = build_router(client_mgr, true, Arc::new(Mutex::new(HashMap::new())));
+
+        let srv = tokio::spawn(async move {
+            let _ = axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await;
+        });
+
+        let r_health = send_raw_http(addr, &format!("GET /healthz HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n", addr)).await;
+        assert!(r_health.starts_with("HTTP/1.1 200 OK"), "unexpected healthz: {}", r_health);
+        assert!(r_health.contains("\"status\":\"ok\""));
+
+        let r_post_stats = send_raw_http(addr, &format!("POST /api/stats HTTP/1.1\r\nHost: {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", addr)).await;
+        assert!(r_post_stats.starts_with("HTTP/1.1 405 Method Not Allowed"), "unexpected post stats: {}", r_post_stats);
+
+        let r_deploy = send_raw_http(addr, &format!("POST /api/deploy-contract HTTP/1.1\r\nHost: {}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}", addr)).await;
+        assert!(r_deploy.starts_with("HTTP/1.1 404 Not Found"), "unexpected deploy in stats-only: {}", r_deploy);
+
+        srv.abort();
+    }
 }

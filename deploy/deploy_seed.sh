@@ -29,10 +29,12 @@ else
     RPC_PORT="18210"
     WRPC_PORT="19210"
 fi
+STATS_PORT="8099"
 
 ufw allow 22/tcp comment "SSH"
 ufw allow ${P2P_PORT}/tcp comment "Zyanya P2P Mesh"
 ufw allow ${WRPC_PORT}/tcp comment "Zyanya wRPC"
+ufw allow ${STATS_PORT}/tcp comment "Zyanya Read-Only Stats API"
 ufw --force enable
 
 # 3. Create system user & working directories
@@ -71,7 +73,7 @@ Type=simple
 User=zyanya
 Group=zyanya
 WorkingDirectory=/home/zyanya
-ExecStart=/usr/local/bin/zyanyad --${NETWORK} --listen=0.0.0.0:${P2P_PORT} --rpclisten-borsh=0.0.0.0:${WRPC_PORT} --utxoindex ${PEER_FLAGS} --perf-metrics
+ExecStart=/usr/local/bin/zyanyad --${NETWORK} --listen=[::]:${P2P_PORT} --rpclisten=127.0.0.1:${RPC_PORT} --rpclisten-borsh=[::]:${WRPC_PORT} --utxoindex ${PEER_FLAGS} --perf-metrics
 Restart=always
 RestartSec=5s
 LimitNOFILE=65536
@@ -80,9 +82,34 @@ LimitNOFILE=65536
 WantedBy=multi-user.target
 EOF
 
+cat <<EOF > /etc/systemd/system/zyanya-stats.service
+[Unit]
+Description=Zyanya Seed Read-Only Stats API (/api/stats) (${REGION})
+After=network-online.target zyanyad.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zyanya
+Group=zyanya
+Environment=ZYANYA_EXPLORER_ENABLE_WRITE=0
+ExecStart=/usr/local/bin/zyanya-explorer --stats-only --listen [::]:${STATS_PORT} --rpcserver 127.0.0.1:${RPC_PORT}
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
 systemctl daemon-reload
 echo "======================================================================"
 echo "✅ ZYANYA ${REGION^^} SEED NODE SETUP COMPLETE!"
-echo "To start the node: systemctl start zyanyad"
-echo "To check live logs: journalctl -u zyanyad -f"
+echo "Place zyanya-explorer at /usr/local/bin/zyanya-explorer to expose read-only /api/stats on :${STATS_PORT}"
+echo "To start the services: systemctl start zyanyad zyanya-stats"
+echo "To check live logs: journalctl -u zyanyad -u zyanya-stats -f"
 echo "======================================================================"
