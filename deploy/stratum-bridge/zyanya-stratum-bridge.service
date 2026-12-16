@@ -1,0 +1,26 @@
+[Unit]
+Description=Zyanya Stratum v1 Bridge (AstroBWTv3)
+After=network-online.target zyanyad.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zyanya
+Group=zyanya
+EnvironmentFile=/etc/zyanya/stratum-bridge.env
+ExecStart=/usr/local/bin/zyanya-stratum-bridge \
+  --listen ${STRATUM_LISTEN} \
+  --rpcserver ${ZYANYAD_GRPC_ADDR} \
+  --mining-address ${ZYANYA_MINING_ADDRESS} \
+  --share-target-multiplier ${SHARE_TARGET_MULTIPLIER} \
+  --poll-interval-ms ${POLL_INTERVAL_MS}
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

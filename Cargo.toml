@@ -64,6 +64,7 @@ members = [
     "zyanya-vm",
     "zyanya-explorer",
     "zyanya-wallet",
+    "zyanya-stratum-bridge",
 ]
 
 [workspace.package]

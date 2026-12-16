@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "algorithm": "AstroBWTv3 + KHeavyHash",
+  "spectrex_crate_version": "0.3.19",
+  "endianness_note": "raw 32-byte digests are listed byte[0]..byte[31] forward; Uint256 values interpret byte[0] as least significant byte (pow_be is byte-reversed for big-endian hex comparison).",
+  "raw_astrobwtv3_vectors": [
+    {
+      "name": "all_zero_32",
+      "input_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "astrobwtv3_hash_hex": "481071260af5456a81fc11fbc0f484a777a5cadcf891af1b8422b41e2da73d19"
+    },
+    {
+      "name": "ascending_00_to_1f",
+      "input_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "astrobwtv3_hash_hex": "11cd306416df0daa4b24080a2862141c46585dbb324ce891bb2c272729d04445"
+    },
+    {
+      "name": "header_pow_input_digest",
+      "input_hex": "5e4d1f2a55c39ec4df28d94b9ba7697c58d379f4e5ef4e756e55559388bf49a7",
+      "astrobwtv3_hash_hex": "0e3d0c7b60ca1b6248f4bf245d3606f5f8a4e7d1b96463685e07e9345a9f6d23"
+    }
+  ],
+  "full_pow_pipeline_vectors": [
+    {
+      "name": "testnet_genesis_components",
+      "note": "Genesis has empty parents_by_level so consensus calc_block_level_check_pow skips PoW and returns (max_block_level=250, true). Components below show State::new(&TESTNET_GENESIS).check_pow(nonce).",
+      "header": {
+        "version": 0,
+        "parents_by_level": [],
+        "hash_merkle_root": "cd03300964e7a655ce2d5709a5a5d73cc179f66813ffb1402b3f032f75a8068e",
+        "accepted_id_merkle_root": "0000000000000000000000000000000000000000000000000000000000000000",
+        "utxo_commitment": "99d20d420fa405d1587d8774e98b6c7344f9abae06c6454ba392b490935ba501",
+        "timestamp": 1770000000000,
+        "bits": 511699987,
+        "nonce": 182100,
+        "daa_score": 0,
+        "blue_work_hex": "00",
+        "blue_score": 0,
+        "pruning_point": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "header_hash_hex": "c6866e0ba3075996f0669bd7bdc26c00086d8cd345dda6f1be04f403af25cf6a",
+        "pre_pow_hash_hex": "d26933b553be9faefb355c3784f6d6f79abc359e4b05751582d0236b825023c2",
+        "pow_input_hash_hex": "f6e809b838cef06a55e771fa46082f63b396bbe4100c4f42196cee5248340c71",
+        "astrobwtv3_hash_hex": "03caf2b2d6bb77ffc28edc518b9d79fc134ec1075a80e4b593da2b6b067ab1b3",
+        "heavy_hash_hex": "9b10f7148e915f31c1995cfc544e88bb030890b20e35a49a5f7f6783b4ce21ba",
+        "pow_u256_le_hex": "9b10f7148e915f31c1995cfc544e88bb030890b20e35a49a5f7f6783b4ce21ba",
+        "pow_u256_be_hex": "ba21ceb483677f5f9aa4350eb2900803bb884e54fc5c99c1315f918e14f7109b",
+        "target_u256_le_hex": "00000000000000000000000000000000000000000000000000000013ec7f0000",
+        "target_u256_be_hex": "00007fec13000000000000000000000000000000000000000000000000000000",
+        "state_check_pow_passes": false,
+        "calc_block_level_genesis_shortcircuit": 250
+      }
+    },
+    {
+      "name": "non_genesis_parented_block",
+      "header": {
+        "version": 0,
+        "parents_by_level": [
+          [
+            "1111111111111111111111111111111111111111111111111111111111111111"
+          ]
+        ],
+        "hash_merkle_root": "2222222222222222222222222222222222222222222222222222222222222222",
+        "accepted_id_merkle_root": "3333333333333333333333333333333333333333333333333333333333333333",
+        "utxo_commitment": "4444444444444444444444444444444444444444444444444444444444444444",
+        "timestamp": 1770000001000,
+        "bits": 545259519,
+        "bits_hex": "0x207fffff",
+        "nonce": 42,
+        "daa_score": 1,
+        "blue_work_hex": "01e240",
+        "blue_work_dec": 123456,
+        "blue_score": 1,
+        "pruning_point": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "expected": {
+        "header_hash_hex": "48eeddf8f3ef3d160b97b8eada5354ed18de23782698b97f17ebb135debf47a2",
+        "pre_pow_hash_hex": "5c390a58bb0ead6e713d8bfd8bad4166e5e62c40318d8e0696a844f2b16b4260",
+        "pow_input_hash_hex": "5e4d1f2a55c39ec4df28d94b9ba7697c58d379f4e5ef4e756e55559388bf49a7",
+        "astrobwtv3_hash_hex": "0e3d0c7b60ca1b6248f4bf245d3606f5f8a4e7d1b96463685e07e9345a9f6d23",
+        "heavy_hash_hex": "5ab6d49d9be6fc6d2f3e7e3bddd1b1ab06649bd61536bac47e653c36f1d28348",
+        "pow_u256_le_hex": "5ab6d49d9be6fc6d2f3e7e3bddd1b1ab06649bd61536bac47e653c36f1d28348",
+        "pow_u256_be_hex": "4883d2f1363c657ec4ba3615d69b6406abb1d1dd3b7e3e2f6dfce69b9dd4b65a",
+        "target_u256_le_hex": "0000000000000000000000000000000000000000000000000000000000ffff7f",
+        "target_u256_be_hex": "7fffff0000000000000000000000000000000000000000000000000000000000",
+        "passes_target": true,
+        "block_level_max_250": 0
+      }
+    }
+  ]
+}

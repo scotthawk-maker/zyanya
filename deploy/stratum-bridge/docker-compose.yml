@@ -1,0 +1,19 @@
+services:
+  zyanya-stratum-bridge:
+    build:
+      context: ../..
+      dockerfile: deploy/stratum-bridge/Dockerfile
+    container_name: zyanya-stratum-bridge
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "--listen"
+      - "${STRATUM_LISTEN:-[::]:3334}"
+      - "--rpcserver"
+      - "${ZYANYAD_GRPC_ADDR:-127.0.0.1:18210}"
+      - "--mining-address"
+      - "${ZYANYA_MINING_ADDRESS:?Set ZYANYA_MINING_ADDRESS in .env}"
+      - "--share-target-multiplier"
+      - "${SHARE_TARGET_MULTIPLIER:-16}"
+      - "--poll-interval-ms"
+      - "${POLL_INTERVAL_MS:-500}"
