@@ -137,6 +137,39 @@ pub async fn healthz_handler() -> Response {
     Json(serde_json::json!({ "status": "ok" })).into_response()
 }
 
+/// Public wRPC node descriptor endpoint matching `zyanya_wrpc_client::Resolver` (`/v2/zyanya/:network/:tls/wrpc/:encoding`).
+pub async fn wrpc_resolver_handler(Path((network, tls, encoding)): Path<(String, String, String)>) -> Response {
+    if tls != "any" && tls != "tls" {
+        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "invalid tls mode" }))).into_response();
+    }
+
+    let configured_network = std::env::var("ZYANYA_WRPC_PUBLIC_NETWORK").unwrap_or_else(|_| "testnet-10".to_string());
+    if network != configured_network {
+        return (StatusCode::NOT_FOUND, Json(serde_json::json!({ "error": "unsupported network" }))).into_response();
+    }
+
+    let url = match encoding.as_str() {
+        "borsh" => std::env::var("ZYANYA_WRPC_PUBLIC_URL").ok(),
+        "json" => std::env::var("ZYANYA_WRPC_PUBLIC_JSON_URL").ok(),
+        _ => return (StatusCode::NOT_FOUND, Json(serde_json::json!({ "error": "unsupported encoding" }))).into_response(),
+    };
+
+    let Some(url) = url.filter(|u| !u.trim().is_empty()) else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(serde_json::json!({ "error": "public wrpc endpoint not configured" })),
+        )
+            .into_response();
+    };
+
+    let id = std::env::var("ZYANYA_WRPC_PUBLIC_ID")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "zyanya-pub-testnet-1".to_string());
+
+    Json(serde_json::json!({ "id": id, "url": url.trim() })).into_response()
+}
+
 pub async fn api_blocks_handler(State(client): State<Arc<RpcClientManager>>) -> Response {
     match client.get_recent_blocks(20).await {
         Ok(blocks) => Json(blocks).into_response(),
@@ -1504,6 +1537,48 @@ mod tests {
         let body = axum::body::to_bytes(resp_health.into_body(), 1024).await.unwrap();
         let val: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(val["status"], "ok");
+    }
+
+    #[tokio::test]
+    async fn test_wrpc_resolver_handler() {
+        let _env_guard = ENV_LOCK.lock().await;
+        std::env::remove_var("ZYANYA_WRPC_PUBLIC_URL");
+        std::env::remove_var("ZYANYA_WRPC_PUBLIC_NETWORK");
+        std::env::remove_var("ZYANYA_WRPC_PUBLIC_ID");
+
+        // 503 when unset
+        let resp_unset = wrpc_resolver_handler(Path((
+            "testnet-10".to_string(),
+            "any".to_string(),
+            "borsh".to_string(),
+        )))
+        .await;
+        assert_eq!(resp_unset.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        // 200 when configured
+        std::env::set_var("ZYANYA_WRPC_PUBLIC_URL", "wss://wrpc.zyanya.dev");
+        let resp_ok = wrpc_resolver_handler(Path((
+            "testnet-10".to_string(),
+            "any".to_string(),
+            "borsh".to_string(),
+        )))
+        .await;
+        assert_eq!(resp_ok.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(resp_ok.into_body(), 1024).await.unwrap();
+        let val: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(val["id"], "zyanya-pub-testnet-1");
+        assert_eq!(val["url"], "wss://wrpc.zyanya.dev");
+
+        // 404 on unsupported network
+        let resp_net = wrpc_resolver_handler(Path((
+            "mainnet".to_string(),
+            "any".to_string(),
+            "borsh".to_string(),
+        )))
+        .await;
+        assert_eq!(resp_net.status(), StatusCode::NOT_FOUND);
+
+        std::env::remove_var("ZYANYA_WRPC_PUBLIC_URL");
     }
 }
 

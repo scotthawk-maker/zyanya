@@ -28,10 +28,16 @@ background service, and creates a wallet address for you. Want to read it first?
 
 ### Linux or Windows: download it yourself
 1. Go to the [Releases page](https://github.com/scotthawk-maker/zyanya/releases).
-2. Download the bundle for your system and its `.sha256` file.
-3. Check the download:
-   - Linux: `sha256sum -c zyanya-*-linux-x86_64.tar.gz.sha256`
-   - Windows (PowerShell): `Get-FileHash .\zyanya-*-windows-x64.zip` and compare with the `.sha256` file
+2. Download the bundle for your system, `SHA256SUMS`, `SHA256SUMS.asc`, and `zyanya-release.asc` (or the `.sha256` file next to the bundle).
+3. Verify the release signature and checksum before running anything:
+   - Linux GPG + SHA256:
+     ```bash
+     gpg --import zyanya-release.asc
+     gpg --verify SHA256SUMS.asc SHA256SUMS
+     sha256sum -c --ignore-missing SHA256SUMS
+     ```
+   - Linux single-bundle checksum: `sha256sum -c zyanya-*-linux-x86_64.tar.gz.sha256`
+   - Windows (PowerShell): `Get-FileHash .\zyanya-*-windows-x64.zip` and compare with the `.sha256` file (or verify `SHA256SUMS.asc` with Gpg4win/WSL `gpg --verify`)
 4. Unpack it. Inside are:
 
 | Program | What it does |
@@ -98,6 +104,18 @@ Check your balance any time:
 ```bash
 ./zyanya-tui-wallet --testnet --balance
 ```
+
+### Interactive CLI wallet (public node, no extra flags)
+To connect straight to a public `testnet-10` node without running your own node first, launch `zyanya-wallet` with no flags:
+```bash
+./zyanya-wallet
+```
+Inside the prompt, type:
+```text
+connect
+wallet create
+```
+It resolves a public endpoint automatically via `https://resolver.zyanya.dev` on `testnet-10`.
 
 ---
 

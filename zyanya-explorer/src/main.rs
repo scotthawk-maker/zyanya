@@ -225,9 +225,11 @@ fn build_router(client_mgr: Arc<RpcClientManager>, stats_only: bool, rate_limit_
         Router::new()
             .route("/api/stats", get(api_stats_handler))
             .route("/healthz", get(healthz_handler))
+            .route("/v2/zyanya/:network/:tls/wrpc/:encoding", get(wrpc_resolver_handler))
     } else {
         Router::new()
             .route("/", get(landing_handler))
+            .route("/v2/zyanya/:network/:tls/wrpc/:encoding", get(wrpc_resolver_handler))
             .route("/explorer", get(explorer_handler))
             .route("/dag", get(dag_page_handler))
             .route("/launch", get(launch_handler))

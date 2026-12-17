@@ -28,7 +28,13 @@ pub enum WalletSettings {
 #[async_trait]
 impl DefaultSettings for WalletSettings {
     async fn defaults() -> Vec<(Self, Value)> {
-        vec![(Self::Server, to_value("public").unwrap()), (Self::Wallet, to_value("zyanya").unwrap())]
+        vec![
+            // Pre-mainnet default so fresh CLI wallets connect to public testnet-10 with no extra flags.
+            // Switch to NetworkId::new(NetworkType::Mainnet) at mainnet genesis.
+            (Self::Network, to_value(NetworkId::with_suffix(NetworkType::Testnet, 10)).unwrap()),
+            (Self::Server, to_value("public").unwrap()),
+            (Self::Wallet, to_value("zyanya").unwrap()),
+        ]
     }
 }
 
@@ -184,4 +190,21 @@ pub async fn ensure_application_folder() -> Result<()> {
     log_info!("Creating application folder: `{}`", path.display());
     fs::create_dir_all(&path).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn test_wallet_settings_defaults_public_testnet() {
+        let defaults = WalletSettings::defaults().await;
+        let map: HashMap<WalletSettings, Value> = defaults.into_iter().collect();
+        assert_eq!(
+            from_value::<NetworkId>(map.get(&WalletSettings::Network).unwrap().clone()).unwrap(),
+            NetworkId::with_suffix(NetworkType::Testnet, 10)
+        );
+        assert_eq!(from_value::<String>(map.get(&WalletSettings::Server).unwrap().clone()).unwrap(), "public");
+        assert_eq!(from_value::<String>(map.get(&WalletSettings::Wallet).unwrap().clone()).unwrap(), "zyanya");
+    }
 }
