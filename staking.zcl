@@ -1,18 +1,32 @@
 // Zyanya Staking Contract in Zyanya Contract Language (ZCL)
-// Non-custodial ZYAN Token Staking & Protocol Fee Reward Sharing
+// Staking share and reward accounting. NOT PRODUCTION READY:
+// the VM cannot read or move ZYAN, so every amount here is a bookkeeping number with
+// no coins behind it. Do not connect this contract to real value.
 //
 // Storage Layout:
 // Key 0: totalStaked (Total ZYAN tokens staked in pool)
 // Key 1: totalRewardsDistributed (Accumulated protocol fee rewards)
+// Key 2: owner (the first init caller; the only account that can deposit rewards)
+// Key 3: is_initialized
 // Key (caller * 1000 + 10): Staked amount for caller
 // Key (caller * 1000 + 20): Claimed reward amount for caller
 
 contract Staking {
-    // Entry point 0: Init / Constructor
+    // Entry point 0: Init / Constructor. Runs once: deploy does not call it, so the
+    // deployer must call it right after deploy. Returns 1 on success.
     fn init() {
+        if (sload(3) != 0) {
+            return 0;
+        }
+        let sender = caller();
+        if (sender == 0) {
+            return 0; // 0 is the VM's "unknown caller" value
+        }
         sstore(0, 0);
         sstore(1, 0);
-        return 0;
+        sstore(2, sender);
+        sstore(3, 1);
+        return 1;
     }
 
     // Entry point 1: stake(caller, amount)
@@ -53,8 +67,15 @@ contract Staking {
         return currentStaked - amount;
     }
 
-    // Entry point 3: depositRewards(amount)
+    // Entry point 3: depositRewards(amount). Owner only.
     fn depositRewards(amount) {
+        if (sload(3) == 0) {
+            return 0;
+        }
+        let sender = caller();
+        if (sender != sload(2)) {
+            return 0;
+        }
         if (amount == 0) {
             return 0;
         }

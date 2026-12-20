@@ -45,9 +45,10 @@ Constant-product Automated Market Maker ($x \cdot y = k$) for ZRC-20 token pairs
 - **Liquidity Pools**: LP token minting and proportional burning upon withdrawal.
 
 ### 3. `staking.zcl`
-Time-locked UTXO staking vault with epoch-based reward distribution.
-- **Lock Periods**: Configurable time locks enforced by blockchain DAA score and timestamps.
-- **Slashing / Unbonding**: Strict unbonding cooldowns to safeguard consensus security.
+Staking share and reward accounting. **Not production ready.**
+- **No value behind it**: the VM cannot read or move ZYAN, so stakes and rewards are bookkeeping numbers only.
+- **Rewards**: only the owner (the first `init` caller) can call `depositRewards`. `dex.zcl` does not send fees here.
+- **Not implemented**: time locks, unbonding cooldowns and slashing.
 
 ### 4. `router.zcl`
 Multi-hop swap router that identifies optimal routing paths across disparate DEX liquidity pools.
