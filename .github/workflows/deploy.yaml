@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Cache
         uses: actions/cache@v4
@@ -91,9 +91,9 @@ jobs:
           RUSTFLAGS: -C linker=x86_64-linux-gnu-gcc
         run: |
           rustup target add x86_64-unknown-linux-gnu
-          cargo build --target x86_64-unknown-linux-gnu --bin zyanyad --release
-          cargo build --target x86_64-unknown-linux-gnu --bin rothschild --release
-          cargo build --target x86_64-unknown-linux-gnu --bin zyanya-wallet --release
+          cargo build --locked --target x86_64-unknown-linux-gnu --bin zyanyad --release
+          cargo build --locked --target x86_64-unknown-linux-gnu --bin rothschild --release
+          cargo build --locked --target x86_64-unknown-linux-gnu --bin zyanya-wallet --release
           mkdir bin || true
           cp target/x86_64-unknown-linux-gnu/release/zyanyad bin/
           cp target/x86_64-unknown-linux-gnu/release/rothschild bin/
@@ -110,9 +110,9 @@ jobs:
         run: |
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
           rustup target add aarch64-unknown-linux-gnu
-          cargo build --target aarch64-unknown-linux-gnu --bin zyanyad --release
-          cargo build --target aarch64-unknown-linux-gnu --bin rothschild --release
-          cargo build --target aarch64-unknown-linux-gnu --bin zyanya-wallet --release
+          cargo build --locked --target aarch64-unknown-linux-gnu --bin zyanyad --release
+          cargo build --locked --target aarch64-unknown-linux-gnu --bin rothschild --release
+          cargo build --locked --target aarch64-unknown-linux-gnu --bin zyanya-wallet --release
           mkdir bin || true
           cp target/aarch64-unknown-linux-gnu/release/zyanyad bin/
           cp target/aarch64-unknown-linux-gnu/release/rothschild bin/
@@ -129,9 +129,9 @@ jobs:
         run: |
           sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu
           rustup target add riscv64gc-unknown-linux-gnu
-          cargo build --target riscv64gc-unknown-linux-gnu --bin zyanyad --release
-          cargo build --target riscv64gc-unknown-linux-gnu --bin rothschild --release
-          cargo build --target riscv64gc-unknown-linux-gnu --bin zyanya-wallet --release
+          cargo build --locked --target riscv64gc-unknown-linux-gnu --bin zyanyad --release
+          cargo build --locked --target riscv64gc-unknown-linux-gnu --bin rothschild --release
+          cargo build --locked --target riscv64gc-unknown-linux-gnu --bin zyanya-wallet --release
           mkdir bin || true
           cp target/riscv64gc-unknown-linux-gnu/release/zyanyad bin/
           cp target/riscv64gc-unknown-linux-gnu/release/rothschild bin/
@@ -148,9 +148,9 @@ jobs:
         run: |
           sudo apt-get install -y gcc-powerpc64-linux-gnu g++-powerpc64-linux-gnu
           rustup target add powerpc64-unknown-linux-gnu
-          cargo build --target powerpc64-unknown-linux-gnu --bin zyanyad --release
-          cargo build --target powerpc64-unknown-linux-gnu --bin rothschild --release
-          cargo build --target powerpc64-unknown-linux-gnu --bin zyanya-wallet --release
+          cargo build --locked --target powerpc64-unknown-linux-gnu --bin zyanyad --release
+          cargo build --locked --target powerpc64-unknown-linux-gnu --bin rothschild --release
+          cargo build --locked --target powerpc64-unknown-linux-gnu --bin zyanya-wallet --release
           mkdir bin || true
           cp target/powerpc64-unknown-linux-gnu/release/zyanyad bin/
           cp target/powerpc64-unknown-linux-gnu/release/rothschild bin/
@@ -167,9 +167,9 @@ jobs:
         run: |
           sudo apt-get install -y gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu
           rustup target add powerpc64le-unknown-linux-gnu
-          cargo build --target powerpc64le-unknown-linux-gnu --bin zyanyad --release
-          cargo build --target powerpc64le-unknown-linux-gnu --bin rothschild --release
-          cargo build --target powerpc64le-unknown-linux-gnu --bin zyanya-wallet --release
+          cargo build --locked --target powerpc64le-unknown-linux-gnu --bin zyanyad --release
+          cargo build --locked --target powerpc64le-unknown-linux-gnu --bin rothschild --release
+          cargo build --locked --target powerpc64le-unknown-linux-gnu --bin zyanya-wallet --release
           mkdir bin || true
           cp target/powerpc64le-unknown-linux-gnu/release/zyanyad bin/
           cp target/powerpc64le-unknown-linux-gnu/release/rothschild bin/
@@ -238,9 +238,9 @@ jobs:
             https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-llvm-18.1.8-2-any.pkg.tar.zst \
             https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-llvm-libs-18.1.8-2-any.pkg.tar.zst
           rustup target add x86_64-pc-windows-gnullvm
-          cargo build --target x86_64-pc-windows-gnullvm --bin zyanyad --release
-          cargo build --target x86_64-pc-windows-gnullvm --bin rothschild --release
-          cargo build --target x86_64-pc-windows-gnullvm --bin zyanya-wallet --release
+          cargo build --locked --target x86_64-pc-windows-gnullvm --bin zyanyad --release
+          cargo build --locked --target x86_64-pc-windows-gnullvm --bin rothschild --release
+          cargo build --locked --target x86_64-pc-windows-gnullvm --bin zyanya-wallet --release
           mkdir bin || true
           cp target/x86_64-pc-windows-gnullvm/release/zyanyad.exe bin/
           cp target/x86_64-pc-windows-gnullvm/release/rothschild.exe bin/
@@ -254,9 +254,9 @@ jobs:
         run: |
           export PATH="${PATH}:/c/Users/runneradmin/.cargo/bin" # manually override path to select proper msys2 build tools.
           rustup target add x86_64-pc-windows-msvc
-          cargo build --target x86_64-pc-windows-msvc --bin zyanyad --release
-          cargo build --target x86_64-pc-windows-msvc --bin rothschild --release
-          cargo build --target x86_64-pc-windows-msvc --bin zyanya-wallet --release
+          cargo build --locked --target x86_64-pc-windows-msvc --bin zyanyad --release
+          cargo build --locked --target x86_64-pc-windows-msvc --bin rothschild --release
+          cargo build --locked --target x86_64-pc-windows-msvc --bin zyanya-wallet --release
           mkdir bin || true
           cp target/x86_64-pc-windows-msvc/release/zyanyad.exe bin/
           cp target/x86_64-pc-windows-msvc/release/rothschild.exe bin/
@@ -268,9 +268,9 @@ jobs:
         if: matrix.TARGET == 'macos/amd64'
         run: |
           rustup target add x86_64-apple-darwin
-          cargo build --target x86_64-apple-darwin --bin zyanyad --release
-          cargo build --target x86_64-apple-darwin --bin rothschild --release
-          cargo build --target x86_64-apple-darwin --bin zyanya-wallet --release
+          cargo build --locked --target x86_64-apple-darwin --bin zyanyad --release
+          cargo build --locked --target x86_64-apple-darwin --bin rothschild --release
+          cargo build --locked --target x86_64-apple-darwin --bin zyanya-wallet --release
           mkdir bin || true
           cp target/x86_64-apple-darwin/release/zyanyad bin/
           cp target/x86_64-apple-darwin/release/rothschild bin/
@@ -282,9 +282,9 @@ jobs:
         if: matrix.TARGET == 'macos/aarch64'
         run: |
           rustup target add aarch64-apple-darwin
-          cargo build --target aarch64-apple-darwin --bin zyanyad --release
-          cargo build --target aarch64-apple-darwin --bin rothschild --release
-          cargo build --target aarch64-apple-darwin --bin zyanya-wallet --release
+          cargo build --locked --target aarch64-apple-darwin --bin zyanyad --release
+          cargo build --locked --target aarch64-apple-darwin --bin rothschild --release
+          cargo build --locked --target aarch64-apple-darwin --bin zyanya-wallet --release
           mkdir bin || true
           cp target/aarch64-apple-darwin/release/zyanyad bin/
           cp target/aarch64-apple-darwin/release/rothschild bin/
@@ -311,7 +311,7 @@ jobs:
           tool: protoc
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Install llvm
         id: install_llvm
@@ -335,7 +335,7 @@ jobs:
 
       - name: Install stable toolchain
         if: steps.install_llvm.outcome == 'success' && steps.install_llvm.conclusion == 'success'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Install wasm-pack
         run: cargo install wasm-pack

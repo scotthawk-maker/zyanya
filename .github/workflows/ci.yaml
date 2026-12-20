@@ -15,7 +15,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Cache
         uses: actions/cache@v4
@@ -29,7 +29,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Run cargo check
-        run: cargo check --tests --workspace --benches
+        run: cargo check --locked --tests --workspace --benches
 
   test:
     name: Test Suite
@@ -92,7 +92,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
       
       - name: Set up cache
         uses: Swatinem/rust-cache@v2
@@ -112,19 +112,19 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Run cargo build with devnet-prealloc feature
-        run: cargo build --release --features devnet-prealloc --workspace --all --tests --benches
+        run: cargo build --locked --release --features devnet-prealloc --workspace --all --tests --benches
 
       - name: Run cargo test regular features
         run: cargo nextest run --release --workspace
 
       - name: Run cargo doc tests
-        run: cargo test --doc --release --workspace
+        run: cargo test --locked --doc --release --workspace
 
       - name: Run cargo test on spectre-hashes without asm
         run: cargo nextest run --release -p zyanya-hashes --features=no-asm --benches
 
       - name: Run cargo doc tests with features=no-asm on spectre-hashes
-        run: cargo test --doc --release -p zyanya-hashes --features=no-asm
+        run: cargo test --locked --doc --release -p zyanya-hashes --features=no-asm
 
       - name: Run cargo doc
         run: cargo doc --release --no-deps --workspace
@@ -144,7 +144,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
         with:
           components: rustfmt, clippy
 
@@ -163,7 +163,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run cargo clippy
-        run: cargo clippy --workspace --tests --benches --examples
+        run: cargo clippy --locked --workspace --tests --benches --examples
 
   check-wasm32:
     name: Check WASM32
@@ -202,7 +202,7 @@ jobs:
 
       - name: Install stable toolchain
         if: steps.install_llvm.outcome == 'success' && steps.install_llvm.conclusion == 'success'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Add wasm32 target
         run: rustup target add wasm32-unknown-unknown
@@ -223,19 +223,19 @@ jobs:
         env:
           TARGET_CC: clang
           TARGET_CFLAGS: -I/usr/include
-        run: cargo clippy -p zyanya-wrpc-wasm --target wasm32-unknown-unknown
+        run: cargo clippy --locked -p zyanya-wrpc-wasm --target wasm32-unknown-unknown
 
       - name: Run cargo check of zyanya-wallet-cli-wasm for wasm32 target
         env:
           TARGET_CC: clang
           TARGET_CFLAGS: -I/usr/include
-        run: cargo clippy -p zyanya-wallet-cli-wasm --target wasm32-unknown-unknown
+        run: cargo clippy --locked -p zyanya-wallet-cli-wasm --target wasm32-unknown-unknown
 
       - name: Run cargo check of zyanya-wasm for wasm32 target
         env:
           TARGET_CC: clang
           TARGET_CFLAGS: -I/usr/include
-        run: cargo clippy -p zyanya-wasm --target wasm32-unknown-unknown
+        run: cargo clippy --locked -p zyanya-wasm --target wasm32-unknown-unknown
 
   build-wasm32:
     name: Build WASM32 SDK
@@ -278,7 +278,7 @@ jobs:
 
       - name: Install stable toolchain
         if: steps.install_llvm.outcome == 'success' && steps.install_llvm.conclusion == 'success'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Install wasm-pack
         run: cargo install wasm-pack
@@ -335,7 +335,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.98.1
 
       - name: Cache
         uses: actions/cache@v4

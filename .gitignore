@@ -1,7 +1,6 @@
 # Rust build artifacts
 target/
 analyzer-target/
-Cargo.lock
 
 # Web and WASM
 web-root/

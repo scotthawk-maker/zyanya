@@ -1,0 +1,2 @@
+# Contracts are embedded in the binaries, so line endings must match on every machine.
+* text=auto eol=lf
