@@ -12,7 +12,7 @@ from .models import (
 )
 from .crypto import sompi_to_zyan, zyan_to_sompi, validate_address
 
-__version__ = "0.3.17"
+__version__ = "0.5.0"
 __all__ = [
     "ZyanyaClient",
     "ZyanyaNetwork",

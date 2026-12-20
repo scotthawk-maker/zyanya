@@ -35,7 +35,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "0.3.17"
+                      "example": "0.5.0"
                     },
                     "p2pId": {
                       "type": "string"

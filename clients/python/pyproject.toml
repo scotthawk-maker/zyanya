@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zyanya-py"
-version = "0.3.17"
+version = "0.5.0"
 description = "Async Python Client for Zyanya GhostDAG L1"
 readme = "README.md"
 requires-python = ">=3.9"

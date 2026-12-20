@@ -79,10 +79,10 @@ class ZyanyaClient:
         res = await self._rpc_call("getInfoRequest")
         data = res.get("result", res)
         return NodeInfo(
-            version=data.get("serverVersion", "0.3.17"),
+            version=data.get("serverVersion", "0.5.0"),
             p2p_id=data.get("p2pId", "zyanya-node"),
             is_synced=data.get("isSynced", True),
-            server_version=data.get("serverVersion", "0.3.17"),
+            server_version=data.get("serverVersion", "0.5.0"),
             has_utxo_index=data.get("hasUtxoIndex", True),
             network=self.network,
         )

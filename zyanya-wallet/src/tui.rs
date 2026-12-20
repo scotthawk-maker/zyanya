@@ -57,7 +57,7 @@ impl WalletTui {
     async fn render_header(&self) {
         print!("\x1B[2J\x1B[1;1H"); // Clear screen
         println!("================================================================================");
-        println!("                         ZYANYA TUI WALLET v0.3.17                             ");
+        println!("{:^79}", concat!("ZYANYA TUI WALLET v", env!("CARGO_PKG_VERSION")));
         println!("================================================================================");
         println!(" Address: {}", self.ops.keypair.address);
         println!(" PubKey:  {}", self.ops.keypair.xonly_pubkey);
