@@ -152,9 +152,7 @@ The explorer serves `/webmcp.js` which registers 15 blockchain tools on `navigat
     - Input Schema: `{ type: "object", properties: { contractAddress: { type: "string" }, entryPoint: { type: "number" }, calldata: { type: "string" }, gas: { type: "number" } }, required: ["contractAddress"] }`
 13. **`call-contract`**: Read-only virtual execution of smart contract function.
     - Input Schema: `{ type: "object", properties: { contractAddress: { type: "string" }, calldata: { type: "string" }, entryPoint: { type: "number" }, gas: { type: "number" } }, required: ["contractAddress"] }`
-14. **`swap-on-dex`**: Swap tokens on a DEX liquidity pool.
-    - Input Schema: `{ type: "object", properties: { dexAddress: { type: "string" }, tokenIn: { type: "string" }, amountIn: { type: "number" } }, required: ["dexAddress", "tokenIn", "amountIn"] }`
-15. **`token-transfer`**: Transfer custom tokens to a recipient.
+14. **`token-transfer`**: Transfer custom tokens to a recipient.
     - Input Schema: `{ type: "object", properties: { tokenAddress: { type: "string" }, from: { type: "string" }, to: { type: "string" }, amount: { type: "number" } }, required: ["tokenAddress", "to", "amount"] }`
 
 Browser-based agents auto-discover these tools when visiting the explorer page.

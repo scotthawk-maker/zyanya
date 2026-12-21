@@ -280,7 +280,6 @@ zyanya-wallet --devnet --rpcserver 127.0.0.1:18610  # Launch TUI
 | `/api/dag` | DAG graph | `limit` (max 100) + `offset` |
 | `/api/contract/:addr/state?key=` | Contract storage | — |
 | `/api/contract/:addr/code` | Contract bytecode | — |
-| `/api/staking-info` | Staking info | — |
 | `/api/token/:addr/graduation` | Graduation status | — |
 
 **Write endpoints** (gated behind `ZYANYA_EXPLORER_ENABLE_WRITE=1`):
@@ -292,12 +291,8 @@ zyanya-wallet --devnet --rpcserver 127.0.0.1:18610  # Launch TUI
 | `/api/unsigned-deploy-token` | Build unsigned deploy TX |
 | `/api/unsigned-buy` | Build unsigned buy TX |
 | `/api/unsigned-sell` | Build unsigned sell TX |
-| `/api/unsigned-stake` | Build unsigned stake TX |
-| `/api/unsigned-unstake` | Build unsigned unstake TX |
-| `/api/unsigned-claim-rewards` | Build unsigned claim TX |
 | `/api/submit-signed-tx` | Submit signed TX |
 | `/api/token-transfer` | Token transfer |
-| `/api/swap-on-dex` | DEX swap |
 
 **Deprecated**: `/api/deploy-token` returns 410 GONE.
 

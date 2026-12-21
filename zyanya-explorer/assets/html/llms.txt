@@ -29,7 +29,6 @@
 - POST /api/invoke-contract: State-changing contract call (contract_address, entry_point, calldata, gas)
 - POST /api/call-contract: Read-only contract call (contract_address, entry_point, calldata, gas)
 - POST /api/deploy-contract: Deploy a custom contract (bytecode)
-- POST /api/swap-on-dex: Swap on the DEX
 - GET /token-icons/:filename: Token icon images
 - GET /webmcp.js: Web MCP polyfill (registers blockchain tools on navigator.modelContext)
 
@@ -50,7 +49,6 @@ Deploy & Invoke tools:
 - compile-contract: Compile ZCL contract source code into VM bytecode hex
 - invoke-contract: Invoke a smart contract entry point with calldata (state-changing)
 - call-contract: Read-only execution of a smart contract function
-- swap-on-dex: Swap tokens on a DEX liquidity pool
 - token-transfer: Transfer custom tokens to a recipient address
 
 ## Networks

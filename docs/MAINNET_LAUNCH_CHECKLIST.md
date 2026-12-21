@@ -18,7 +18,7 @@
 | **Track 1** | Consensus & Core Parameters | 🟢 READY | `verify_preflight_config.py` (51/51) |
 | **Track 2** | Security & Determinism Audits | 🟢 READY | `AUDIT.md` (11/11 remediated) |
 | **Track 3** | Subnetwork 3 DEX & Smart Contracts | 🟢 READY | 1.65M Swap Stress Test |
-| **Track 4** | WebMCP & Agent Faucet Architecture | 🟢 READY | Genesis Spark & Installer Suite |
+| **Track 4** | WebMCP Gateway | 🟢 READY | Installer Suite |
 | **Track 5** | P2P Mesh & Seed Node Infrastructure | 🟢 READY | Multi-Region Seeds, DNS & Port Matrix (64/64) |
 | **Track 6** | Mining Fleet & AstroBWTv3 Tooling | 🟢 READY | AstroBWTv3 CPU Miner & Scaling Verified |
 | **Track 7** | Release Packaging & Binaries (v1.0.0) | 🟢 READY | Windows ZIP Bundled, Hashes & Release Notes |
@@ -84,10 +84,7 @@
 - [x] **WebMCP Specification & Tools**:
   - `docs/ai/mcp.json` published with full tool schemas.
   - `docs/ai/llms.txt` and `docs/ai/llms-full.txt` updated for AI agents (Claude, Cursor, Antigravity, Ollama).
-  - Tools registered: `zyanya_claim_genesis_spark`, `zyanya_get_pioneer_node_status`.
-- [x] **Genesis Spark Node Reward**:
-  - 2.0 ZYAN liquid gas + 8.0 ZYAN staked. No AMM fee vault exists, so the stake earns no fees.
-  - Sybil defenses: Hardware P2P node ID binding, single-claim nonce, 72-hour staking cooldown.
+- [ ] **Genesis Spark Node Reward**: not implemented. The old tool returned a canned reply and paid nothing.
 - [x] **Universal Installers**:
   - PowerShell (`install.ps1`): Windows automated node bootstrap & wallet generation.
   - Bash (`install.sh`): Linux automated node bootstrap & systemd service setup.

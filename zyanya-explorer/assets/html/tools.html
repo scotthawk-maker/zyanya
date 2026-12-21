@@ -188,7 +188,6 @@
             if (name === 'call-contract') sample = { contractAddress: "0000000000000000000000000000000000000000000000000000000000000000", calldata: "1", entryPoint: 0, gas: 100000 };
             if (name === 'deploy-token') sample = { name: "MYTOKEN", symbol: "MTK", supply: 1000000, slope: 1, owner: "1", description: "Sample token", twitter: "@mytoken" };
             if (name === 'token-transfer') sample = { tokenAddress: "0000000000000000000000000000000000000000000000000000000000000000", from: "1", to: "2", amount: 100 };
-            if (name === 'swap-on-dex') sample = { dexAddress: "0000000000000000000000000000000000000000000000000000000000000000", tokenIn: "zyan", amountIn: 50 };
             if (name === 'compile-contract') sample = { source: "entry main() { sstore(0, 100); }" };
 
             const paramsInput = document.getElementById('tool-params-input');

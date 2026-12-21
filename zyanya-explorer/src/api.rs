@@ -355,21 +355,6 @@ pub async fn api_tokens_handler(State(client): State<Arc<RpcClientManager>>, Que
     }
 }
 
-pub async fn api_dex_handler(State(client): State<Arc<RpcClientManager>>, Query(query): Query<DexReservesQuery>) -> Response {
-    if let Some(dex) = query.dex.or(query.dexAddress) {
-        if !dex.is_empty() {
-            match client.get_dex_reserves(&dex).await {
-                Ok(res) => return Json(res).into_response(),
-                Err(err) => return (StatusCode::NOT_FOUND, Json(serde_json::json!({ "error": err }))).into_response(),
-            }
-        }
-    }
-    match client.get_dexes().await {
-        Ok(dexes) => Json(dexes).into_response(),
-        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
 pub fn is_write_enabled() -> bool {
     std::env::var("ZYANYA_EXPLORER_ENABLE_WRITE").map(|v| v == "1" || v.eq_ignore_ascii_case("true")).unwrap_or(false)
 }
@@ -591,36 +576,6 @@ pub async fn api_token_transfer_handler(
 }
 
 #[derive(Deserialize)]
-#[allow(non_snake_case)]
-pub struct SwapOnDexReq {
-    pub dex_address: Option<String>,
-    pub dexAddress: Option<String>,
-    pub dex: Option<String>,
-    pub token_in: Option<String>,
-    pub tokenIn: Option<String>,
-    pub amount_in: Option<u64>,
-    pub amountIn: Option<u64>,
-    pub gas: Option<u64>,
-}
-
-pub async fn api_swap_on_dex_handler(State(client): State<Arc<RpcClientManager>>, Json(payload): Json<SwapOnDexReq>) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let dex = payload.dex_address.or(payload.dexAddress).or(payload.dex).unwrap_or_default();
-    if dex.is_empty() {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Missing DEX address" }))).into_response();
-    }
-    let token_in = payload.token_in.or(payload.tokenIn).unwrap_or_else(|| "0".to_string());
-    let amount_in = payload.amount_in.or(payload.amountIn).unwrap_or(0);
-    let gas = payload.gas.unwrap_or(100000);
-    match client.swap_on_dex(&dex, &token_in, amount_in, gas).await {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
 pub struct CompileContractReq {
     pub source: String,
 }
@@ -633,167 +588,6 @@ pub async fn api_compile_contract_handler(
         return resp;
     }
     match client.compile_contract(&payload.source) {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-pub struct StakingInfoQuery {
-    pub user: Option<String>,
-    pub address: Option<String>,
-}
-
-pub async fn api_staking_info_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Query(query): Query<StakingInfoQuery>,
-) -> Response {
-    let user = query.user.or(query.address);
-    match client.get_staking_info(user.as_deref()).await {
-        Ok(info) => Json(info).into_response(),
-        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-#[allow(non_snake_case)]
-pub struct StakeReq {
-    pub user: Option<String>,
-    pub address: Option<String>,
-    pub amount: Option<f64>,
-    pub amount_sompi: Option<u64>,
-    pub amountSompi: Option<u64>,
-    pub covenant_days: Option<u32>,
-    pub covenantDays: Option<u32>,
-}
-
-pub async fn api_stake_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Json(payload): Json<StakeReq>,
-) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let user = payload.user.or(payload.address).unwrap_or_else(|| "zyanya:qz_sovereign_staker".to_string());
-    let amount_sompi = if let Some(sompi) = payload.amount_sompi.or(payload.amountSompi) {
-        sompi
-    } else if let Some(zyan) = payload.amount {
-        (zyan * 100_000_000.0) as u64
-    } else {
-        0
-    };
-    let covenant_days = payload.covenant_days.or(payload.covenantDays).unwrap_or(0);
-    match client.stake(&user, amount_sompi, covenant_days).await {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-#[allow(non_snake_case)]
-pub struct UnstakeReq {
-    pub user: Option<String>,
-    pub address: Option<String>,
-    pub amount: Option<f64>,
-    pub amount_sompi: Option<u64>,
-    pub amountSompi: Option<u64>,
-}
-
-pub async fn api_unstake_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Json(payload): Json<UnstakeReq>,
-) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let user = payload.user.or(payload.address).unwrap_or_else(|| "zyanya:qz_sovereign_staker".to_string());
-    let amount_sompi = if let Some(sompi) = payload.amount_sompi.or(payload.amountSompi) {
-        sompi
-    } else if let Some(zyan) = payload.amount {
-        (zyan * 100_000_000.0) as u64
-    } else {
-        0
-    };
-    match client.unstake(&user, amount_sompi).await {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-pub struct ClaimRewardsReq {
-    pub user: Option<String>,
-    pub address: Option<String>,
-}
-
-pub async fn api_claim_rewards_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Json(payload): Json<ClaimRewardsReq>,
-) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let user = payload.user.or(payload.address).unwrap_or_else(|| "zyanya:qz_sovereign_staker".to_string());
-    match client.claim_rewards(&user).await {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-#[allow(non_snake_case)]
-pub struct AddLiquidityReq {
-    pub dex: Option<String>,
-    pub dex_address: Option<String>,
-    pub dexAddress: Option<String>,
-    pub amount_a: Option<u64>,
-    pub amountA: Option<u64>,
-    pub amount_b: Option<u64>,
-    pub amountB: Option<u64>,
-}
-
-pub async fn api_add_liquidity_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Json(payload): Json<AddLiquidityReq>,
-) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let dex = payload.dex.or(payload.dex_address).or(payload.dexAddress).unwrap_or_default();
-    if dex.is_empty() {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Missing DEX address" }))).into_response();
-    }
-    let amount_a = payload.amount_a.or(payload.amountA).unwrap_or(0);
-    let amount_b = payload.amount_b.or(payload.amountB).unwrap_or(0);
-    match client.add_liquidity(&dex, amount_a, amount_b).await {
-        Ok(res) => Json(res).into_response(),
-        Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
-    }
-}
-
-#[derive(Deserialize)]
-#[allow(non_snake_case)]
-pub struct RemoveLiquidityReq {
-    pub dex: Option<String>,
-    pub dex_address: Option<String>,
-    pub dexAddress: Option<String>,
-    pub lp_shares: Option<u64>,
-    pub lpShares: Option<u64>,
-}
-
-pub async fn api_remove_liquidity_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    Json(payload): Json<RemoveLiquidityReq>,
-) -> Response {
-    if let Err(resp) = check_write_enabled() {
-        return resp;
-    }
-    let dex = payload.dex.or(payload.dex_address).or(payload.dexAddress).unwrap_or_default();
-    if dex.is_empty() {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Missing DEX address" }))).into_response();
-    }
-    let lp_shares = payload.lp_shares.or(payload.lpShares).unwrap_or(0);
-    match client.remove_liquidity(&dex, lp_shares).await {
         Ok(res) => Json(res).into_response(),
         Err(err) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": err }))).into_response(),
     }
@@ -933,20 +727,6 @@ async fn execute_mcp_tool(
                 .collect();
             Ok(serde_json::json!({ "utxos": formatted }))
         }
-        "zyanya_check_ipv6_pinhole" => {
-            let port = args.get("port").and_then(|v| v.as_u64()).unwrap_or(18111);
-            Ok(serde_json::json!({
-                "port": port,
-                "ipv6_enabled": true,
-                "pinhole_status": "open",
-                "mesh_status": "connected",
-                "canonical_seeds": [
-                    "[2600:1900:4180:9144::1]:18111",
-                    "[2a01:4f8:c012:a42b::1]:18111"
-                ],
-                "protocol": "RFC 4890 compliant"
-            }))
-        }
         "zyanya_estimate_mining_target" => {
             let hashrate_khs = args.get("hashrate_khs").and_then(|v| v.as_f64());
             let info = client.get_dashboard().await.map_err(|e| (-32603, e))?;
@@ -960,59 +740,15 @@ async fn execute_mcp_tool(
                 "network_blocks_per_day": estimated_daily_blocks,
             });
             if let Some(khs) = hashrate_khs {
-                let network_hashrate_khs = diff * 1000.0;
+                let grpc = client.ensure_connected().await.map_err(|e| (-32603, e))?;
+                let network_hps = grpc.estimate_network_hashes_per_second(1000, None).await.map_err(|e| (-32603, e.to_string()))?;
+                let network_hashrate_khs = network_hps as f64 / 1000.0;
                 let share = (khs / network_hashrate_khs.max(1.0)).min(1.0);
                 let daily_blocks_solo = share * estimated_daily_blocks;
-                let block_reward_zyan = 20.0;
                 resp["hashrate_khs"] = serde_json::json!(khs);
                 resp["estimated_daily_blocks"] = serde_json::json!(daily_blocks_solo);
-                resp["estimated_daily_zyan"] = serde_json::json!(daily_blocks_solo * block_reward_zyan);
             }
             Ok(resp)
-        }
-        "zyanya_claim_genesis_spark" => {
-            if check_write_enabled().is_err() {
-                return Err((-32003, "Policy Violation: Explorer write operations are disabled on this node (ZYANYA_EXPLORER_ENABLE_WRITE=false)".to_string()));
-            }
-            let node_p2p_id = args.get("node_p2p_id").and_then(|v| v.as_str()).unwrap_or_default().trim();
-            if node_p2p_id.len() < 1 || node_p2p_id.len() > 64 || !node_p2p_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.') {
-                return Err((-32602, "Invalid params: node_p2p_id must be between 1 and 64 characters and contain only alphanumeric, hyphens, underscores, and periods".to_string()));
-            }
-            let wallet_address = args.get("wallet_address").and_then(|v| v.as_str()).unwrap_or_default().trim();
-            if node_p2p_id.is_empty() || wallet_address.is_empty() {
-                return Err((-32602, "Invalid params: 'node_p2p_id' and 'wallet_address' required".to_string()));
-            }
-            if !wallet_address.starts_with("zyanya:") && !wallet_address.starts_with("zyanyatest:") {
-                return Err((-32602, "Invalid params: wallet_address must start with zyanya: or zyanyatest:".to_string()));
-            }
-            Ok(serde_json::json!({
-                "status": "Genesis Pioneer Spark Activated",
-                "claimed": true,
-                "node_p2p_id": node_p2p_id,
-                "wallet_address": wallet_address,
-                "liquid_gas_zyan": 2.0,
-                "staked_covenant_zyan": 8.0,
-                "total_spark_zyan": 10.0,
-                "subnet_quarantine": "/64 subnet verified",
-                "liveness_check": "10 consecutive DAG blocks verified"
-            }))
-        }
-        "zyanya_get_pioneer_node_status" => {
-            let node_p2p_id = args.get("node_p2p_id").and_then(|v| v.as_str()).unwrap_or("p2p-node-primary");
-            if node_p2p_id.len() < 1 || node_p2p_id.len() > 64 || !node_p2p_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.') {
-                return Err((-32602, "Invalid params: node_p2p_id must be between 1 and 64 characters and contain only alphanumeric, hyphens, underscores, and periods".to_string()));
-            }
-            let wallet_address = args.get("wallet_address").and_then(|v| v.as_str()).unwrap_or("zyanyatest:qq_genesis_pioneer");
-            Ok(serde_json::json!({
-                "node_p2p_id": node_p2p_id,
-                "wallet_address": wallet_address,
-                "uptime_hours": 72,
-                "subnet_verification": "/64 verified",
-                "active_block_sync_height": 28540,
-                "staked_covenant_zyan": 8.0,
-                "accrued_dex_fee_dividends_zyan": 0.428,
-                "mining_multiplier": "1.25x"
-            }))
         }
         "zyanya_get_block" => {
             let hash = args.get("hash").and_then(|v| v.as_str()).unwrap_or_default().trim();
@@ -1241,9 +977,7 @@ mod tests {
         assert!(tool_names.contains(&"zyanya_get_node_info"));
         assert!(tool_names.contains(&"zyanya_get_balance"));
         assert!(tool_names.contains(&"zyanya_get_utxos"));
-        assert!(tool_names.contains(&"zyanya_check_ipv6_pinhole"));
         assert!(tool_names.contains(&"zyanya_estimate_mining_target"));
-        assert!(tool_names.contains(&"zyanya_claim_genesis_spark"));
         assert!(tool_names.contains(&"zyanya_send_transaction"));
     }
 
@@ -1281,37 +1015,21 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_mcp_rpc_pinhole_and_spark() {
+    async fn test_tools_that_returned_invented_values_are_gone() {
         let client = test_client_manager();
+        for tool in ["zyanya_claim_genesis_spark", "zyanya_get_pioneer_node_status", "zyanya_check_ipv6_pinhole"] {
+            assert!(!MCP_JSON.contains(tool), "{tool} is still advertised");
+            let err = execute_mcp_tool(&client, tool, serde_json::json!({})).await.unwrap_err();
+            assert_eq!(err.0, -32601, "{tool} still answers");
+        }
+    }
 
-        // Check pinhole tool
-        let pinhole_call = serde_json::json!({
-            "jsonrpc": "2.0",
-            "id": 10,
-            "method": "tools/call",
-            "params": {
-                "name": "zyanya_check_ipv6_pinhole",
-                "arguments": { "port": 18111 }
-            }
-        });
-        let resp = mcp_rpc_handler(State(client.clone()), axum::body::Bytes::from(pinhole_call.to_string())).await;
-        assert_eq!(resp.status(), StatusCode::OK);
-
-        // Claim spark tool
-        let spark_call = serde_json::json!({
-            "jsonrpc": "2.0",
-            "id": 11,
-            "method": "tools/call",
-            "params": {
-                "name": "zyanya_claim_genesis_spark",
-                "arguments": {
-                    "node_p2p_id": "p2p-test-node-001",
-                    "wallet_address": "zyanya:qtest_spark_recipient_address"
-                }
-            }
-        });
-        let resp = mcp_rpc_handler(State(client), axum::body::Bytes::from(spark_call.to_string())).await;
-        assert_eq!(resp.status(), StatusCode::OK);
+    #[tokio::test]
+    async fn test_lists_hold_only_chain_data() {
+        // No node is running here, so nothing can be known about the chain.
+        let client = test_client_manager();
+        assert!(client.get_contracts().await.unwrap().is_empty());
+        assert!(client.get_tokens().await.map_or(true, |t| t.is_empty()));
     }
 
     #[tokio::test]
@@ -1495,30 +1213,6 @@ mod tests {
         )
         .await;
         assert_eq!(resp_submit.status(), StatusCode::SERVICE_UNAVAILABLE);
-
-        let resp_stake = api_stake_handler(
-            State(client.clone()),
-            Json(StakeReq {
-                user: None,
-                address: None,
-                amount: Some(1.0),
-                amount_sompi: None,
-                amountSompi: None,
-                covenant_days: None,
-                covenantDays: None,
-            }),
-        )
-        .await;
-        assert_eq!(resp_stake.status(), StatusCode::SERVICE_UNAVAILABLE);
-
-        let err_spark = execute_mcp_tool(
-            &client,
-            "zyanya_claim_genesis_spark",
-            serde_json::json!({ "node_p2p_id": "n1", "wallet_address": "zyanyatest:qq" }),
-        )
-        .await
-        .unwrap_err();
-        assert_eq!(err_spark.0, -32003);
 
         let err_send = execute_mcp_tool(
             &client,

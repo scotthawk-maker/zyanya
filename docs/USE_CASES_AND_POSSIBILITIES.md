@@ -36,7 +36,7 @@ Zyanya merges the decentralized intelligence and subnet validation model of **Bi
   - Frontier LLMs (Claude, Antigravity) and local models (Qwen 2.5 on homelab GPUs) interact directly via standard JSON-RPC without installing gigabytes of legacy packages.
 * ⚖️ **Radical Fair Launch Heritage**:
   - Just like Bittensor and Bitcoin, Zyanya features **0 ZYAN pre-mine and 0 VC allocation**. 
-  - All token emissions are earned transparently through commodity CPU mining (AstroBWTv3) and active relay node dividends.
+  - All token emissions are earned transparently through commodity CPU mining (AstroBWTv3).
 
 ---
 
@@ -71,7 +71,7 @@ Most blockchains are far too slow for interactive gaming (Bitcoin takes 10 minut
 Zyanya turns commodity consumer hardware and homelabs into active network assets:
 
 * 🏠 **Homelab Monetization**:
-  - Everyday hobbyists running homelab servers (Dell PowerEdge, OptiPlex Micros, Raspberry Pis) earn **Proof-of-Relay DEX dividends (10%)** and **uptime streak mining multipliers (up to 1.5x)**.
+  - Everyday hobbyists running homelab servers (Dell PowerEdge, OptiPlex Micros, Raspberry Pis) can run full nodes and mine with ordinary CPUs.
 * 🛰️ **Decentralized Sensor Meshes**:
   - Community members deploy low-power edge nodes to build decentralized weather stations, mesh radio repeaters, and distributed compute clusters funded by native ZYAN emissions.
 

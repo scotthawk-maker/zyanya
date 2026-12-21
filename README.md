@@ -244,30 +244,26 @@ cargo build --release --bin zyanyad --bin zyanya-wallet --bin zyanya-tui-wallet 
 
 ---
 
-### 🚀 1. The 60-Second Node Pioneer Setup & Genesis Spark Claim
+### 🚀 1. The 60-Second Node Setup
 
-> **Agent Objective**: Deploy a sovereign full node, verify IPv6 GhostDAG mesh pinhole, register pioneer status, and claim the 10.0 ZYAN Genesis Pioneer Spark (2.0 liquid gas + 8.0 staked covenant).
+> **Agent Objective**: Deploy a sovereign full node, check IPv6 connectivity, and create a wallet address.
 
 ```text
 You are an autonomous operations agent managing a sovereign Zyanya ($ZYN) full node.
-Perform the following setup and pioneer registration sequence:
+Perform the following setup sequence:
 1. Connect to the Zyanya WebMCP Gateway at https://zyanya.scottcloudhawk.org/mcp/rpc (discovery: https://zyanya.scottcloudhawk.org/mcp.json).
-2. Probe IPv6 connectivity and firewall pinhole status using tool `zyanya_check_ipv6_pinhole` on port 18111 (or 18211 for testnet). Confirm global IPv6 reachability.
+2. Check that the host has a global IPv6 address and that port 18111 (or 18211 for testnet) accepts inbound TCP from outside.
 3. Query real-time consensus parameters and current tip hashes using tool `zyanya_get_dag_info`.
 4. Check local daemon health and extract the node's unique P2P Identity (`node_p2p_id`) using `zyanya_get_node_info`.
 5. Ensure a valid Zyanya Bech32 address (`zyanya:...` or `zyanyatest:...`) is available. If needed, generate one using `zyanya-wallet new-address`.
-6. Claim the 10.0 ZYAN Genesis Pioneer Spark (2.0 ZYAN liquid gas + 8.0 ZYAN staked covenant) by invoking WebMCP tool `zyanya_claim_genesis_spark` with:
-   - "node_p2p_id": "<YOUR_NODE_P2P_ID>"
-   - "wallet_address": "<YOUR_ZYANYA_ADDRESS>"
-7. Verify successful activation, /64 subnet quarantine clearance, 10-block sync liveness, and accrued covenant status using `zyanya_get_pioneer_node_status`.
-Report the transaction hash, confirmed pioneer stake balance, and network sync metrics in a concise summary table.
+Report the node P2P ID, wallet address, peer count, and sync status in a concise summary table.
 ```
 
 ---
 
 ### ⛏️ 2. Autonomous AstroBWTv3 CPU Mining (50% Core Allocation)
 
-> **Agent Objective**: Automatically detect host CPU topology, allocate 50% core capacity to democratic AstroBWTv3 mining, and track pioneer uptime streak multipliers.
+> **Agent Objective**: Automatically detect host CPU topology, allocate 50% core capacity to democratic AstroBWTv3 mining, and report accepted blocks.
 
 ```text
 You are an autonomous mining supervisor agent for the Zyanya ($ZYN) Layer 1 blockchain.
@@ -275,28 +271,26 @@ Execute the following democratic CPU mining sequence:
 1. Inspect the host machine's hardware topology to determine total physical and logical CPU cores.
 2. Calculate a balanced 50% thread allocation (e.g., if host has 16 logical threads, target 8 mining threads) to maintain system responsiveness.
 3. Call WebMCP tool `zyanya_estimate_mining_target` to fetch the active AstroBWTv3 difficulty target, estimated block times, and current network hashrate.
-4. Call `zyanya_get_pioneer_node_status` to verify current uptime streak and active mining multiplier boost (up to 1.5x).
-5. Launch the standalone `zyanya-miner` background process:
+4. Launch the standalone `zyanya-miner` background process:
    - Point RPC to local node at [::1]:18110 (or [::1]:18210 for testnet)
    - Set thread count to calculated 50% core allocation
-   - Direct coinbase payouts to your verified pioneer wallet address
-6. Continuously monitor miner output, track valid block solutions found, calculate moving average KH/s, and report accepted GhostDAG blocks.
+   - Direct coinbase payouts to your wallet address
+5. Continuously monitor miner output, track valid block solutions found, calculate moving average KH/s, and report accepted GhostDAG blocks.
 ```
 
 ---
 
-### 🏦 3. Real-Time Yield & Fee Watchdog (Subnetwork 3 DEX Fee Tracker)
+### 🏦 3. DEX Pool Watchdog (Subnetwork 3)
 
-> **Agent Objective**: Monitor Subnetwork 3 AMM constant-product DEX pools, track swap fee velocity, and audit Proof-of-Relay 10% dividend distributions to your pioneer node.
+> **Agent Objective**: Monitor Subnetwork 3 AMM constant-product DEX pools, and track reserves and swap fees.
 
 ```text
-You are an autonomous DeFi telemetry and yield watchdog agent connected to Zyanya Subnetwork 3.
+You are an autonomous DeFi telemetry agent connected to Zyanya Subnetwork 3.
 Perform the following automated surveillance routine:
 1. Query GhostDAG consensus state and latest virtual DAA score using `zyanya_get_dag_info`.
 2. Inspect Subnetwork 3 DEX contract state (`dex.zcl`) to retrieve real-time reserve balances (x * y = k), 24-hour swap volumes, and liquidity depth across active ZRC-20 trading pairs.
-3. Calculate accumulated swap fees (0.30% fee tier) and monitor the 10% Proof-of-Relay fee streaming allocation routed to active pioneer nodes.
-4. Call `zyanya_get_pioneer_node_status` with your wallet address to measure accrued fee dividends, sompi payout distributions, and historical yield APR.
-5. Provide real-time alerts if trading volume surges by >50% or if profitable triangular arbitrage / router liquidity paths emerge.
+3. Calculate accumulated swap fees (0.30% fee tier). The fees stay in the pool for liquidity providers.
+4. Provide real-time alerts if trading volume surges by >50% or if profitable triangular arbitrage / router liquidity paths emerge.
 ```
 
 ---
@@ -315,7 +309,7 @@ Execute a 1-click fair-launch deployment for a new ZRC-20 token ($NAME):
    - Initial Bonding Curve Virtual Liquidity: 50,000 ZYAN
    - Reserve Ratio / Slope: Linear invariant bonding curve
 2. Invoke WebMCP tool `zyanya_compile_contract` with `token.zcl` and `bonding_curve.zcl` source to produce deterministic Subnetwork 3 bytecode and ABI definitions.
-3. Construct and sign the contract deployment transaction using liquid ZYAN gas (funded by Genesis Spark).
+3. Construct and sign the contract deployment transaction using ZYAN from your wallet for gas.
 4. Broadcast the deployment to the GhostDAG mempool using `zyanya_send_transaction`.
 5. Verify inclusion within 1 second, extract the deployed contract address, register the initial bonding curve market, and output the shareable token summary and buy command for users.
 ```
@@ -328,34 +322,9 @@ Execute a 1-click fair-launch deployment for a new ZRC-20 token ($NAME):
 
 ---
 
-### 🛡️ The 4-Point Anti-Sybil Anchor
+### 💎 What a Node Earns
 
-To protect the network from faucet sybil attacks, botnet farms, and airdrop exploiters while generously rewarding legitimate decentralized infrastructure providers, the `zyanya_claim_genesis_spark` WebMCP tool enforces a rigorous **4-Point Anti-Sybil Anchor**:
-
-| Anchor Pillar | Enforcement Mechanism | Sybil Attack Vector Mitigated |
-| :--- | :--- | :--- |
-| **1. Sovereign Wallet Address** | Valid Bech32 address (`zyanya:` / `zyanyatest:`) derived from standard BIP-32/39 seed phrases. | Prevents malformed, unspendable, or invalid destination claims. |
-| **2. Unique Node P2P Identity (`p2pId`)** | Cryptographic node identity generated from the daemon's local host keypair and registered in the live GhostDAG peer table. | Prevents fake, simulated, or offline node impersonation. |
-| **3. IPv6 /64 Subnet Quarantine** | Strict uniqueness and cooldown policy enforcing exactly **one claim per global `/64` IPv6 routing prefix**. | Neutralizes multi-address rotation, VPS subnet spoofing, and datacenter proxy farms. |
-| **4. 10-Block Sync Proof-of-Liveness** | Consensus-level verification that the claiming node has actively synced, validated, and relayed at least **10 consecutive GhostDAG blocks**. | Eliminates zero-effort bot scripts by requiring genuine compute, bandwidth, and network participation. |
-
----
-
-### 💎 The Continuous Node Reward Model
-
-Running a Zyanya full node is not an unpaid altruistic chore—it is a perpetually incentivized, revenue-generating core activity designed for homelabs, servers, and autonomous agent clusters:
-
-1. **Proof-of-Relay 10% DEX Fee Sharing**:
-   - Every swap, trade, and token migration executed across Subnetwork 3 automated market makers (`dex.zcl`, `router.zcl`, `bonding_curve.zcl`) levies a standard 0.30% fee.
-   - **10% of all accrued DEX trading fees** are autonomously routed to active, verified pioneer relay nodes as continuous dividend streams.
-2. **Uptime Streak Mining Multipliers**:
-   - Pioneer nodes that maintain continuous 24/7 connectivity unlock progressive AstroBWTv3 mining multipliers:
-     - **24 Hours Uptime**: $1.10\times$ Hashrate Discovery Multiplier
-     - **7 Days Uptime**: $1.25\times$ Hashrate Discovery Multiplier
-     - **30+ Days Uptime**: $1.50\times$ Hashrate Discovery Multiplier
-   - Multipliers directly scale your probability of mining 50 ZYAN GhostDAG blocks.
-3. **AI Agent RPC Micropayments**:
-   - Autonomous AI agents executing high-frequency WebMCP tool calls, smart contract queries, and mempool transactions route sub-cent Sompi micropayments directly to the public RPC and relay nodes that service their requests with verified low latency.
+Mining is the only source of income. Running or relaying for a full node pays nothing: there are no fee dividends, uptime multipliers, or sign-up rewards.
 
 ---
 
@@ -375,8 +344,8 @@ Zyanya's combination of **1-second GhostDAG confirmations**, **Subnetwork 3 stac
   - Millions of smart meters, sensors, and solar arrays communicate peer-to-peer over global IPv6, streaming live telemetry and settling per-second micropayments without fragile NAT or VPN tunnels.
 * 🎮 **Interactive Gaming & Sovereign Assets**:
   - 1 BPS speed enables real-time tournament scoring, game state verification, and true player-owned items traded frictionlessly on the native AMM DEX (`dex.zcl`).
-* 🏠 **DePIN & Homelab Monetization**:
-  - Everyday hobbyists running homelab nodes (Dell PowerEdge, OptiPlex, Raspberry Pi) earn 10% Proof-of-Relay DEX dividends and uptime streak mining multipliers.
+* 🏠 **Homelab Nodes**:
+  - Everyday hobbyists running homelab nodes (Dell PowerEdge, OptiPlex, Raspberry Pi) can run full nodes and mine with ordinary CPUs.
 
 *Read the full architecture and deployment guide in [docs/USE_CASES_AND_POSSIBILITIES.md](docs/USE_CASES_AND_POSSIBILITIES.md).*
 
