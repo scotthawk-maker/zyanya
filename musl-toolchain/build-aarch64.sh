@@ -26,6 +26,9 @@ if [ ! -d "${HOME}/x-tools/${CTNG_PRESET}" ] || [ ! -f "${PRESET_HASH_FILE}" ] |
 
   # Use version 1.27.
   git checkout crosstool-ng-1.27.0
+
+  # The only musl mirror in 1.27.0 (http://www.musl-libc.org) does not respond.
+  sed -i "s#http://www.musl-libc.org/releases#https://musl.libc.org/releases#" packages/musl/package.desc
   ./bootstrap
   ./configure "--prefix=${HOME}/ctng"
   make
@@ -38,10 +41,9 @@ if [ ! -d "${HOME}/x-tools/${CTNG_PRESET}" ] || [ ! -f "${PRESET_HASH_FILE}" ] |
   ct-ng "${CTNG_PRESET}"
 
   # Build the toolchain.
-  ct-ng build > build.log 2>&1
-
-  # Set status to the exit code of the build.
-  status="${?}"
+  # The caller uses "bash -e", so catch the failure here to reach the log output below.
+  status=0
+  ct-ng build > build.log 2>&1 || status="${?}"
 
   # We store the log in a file because it bloats the screen too much
   # on GitHub Actions. We print it only if the build fails.
