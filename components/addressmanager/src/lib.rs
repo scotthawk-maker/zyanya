@@ -601,8 +601,8 @@ mod address_store_with_cache {
         use std::str::FromStr;
 
         use super::*;
-        use crate::{ipv6_to_netgroup_48, ipv6_to_netgroup_64};
         use crate::stores::banned_address_store::{BannedAddressesStore, BannedAddressesStoreReader, ConnectionBanTimestamp};
+        use crate::{ipv6_to_netgroup_48, ipv6_to_netgroup_64};
         use address_manager::AddressManager;
         use rv::{dist::Uniform, misc::ks_test as one_way_ks_test, traits::Cdf};
         use std::net::{IpAddr, Ipv6Addr};

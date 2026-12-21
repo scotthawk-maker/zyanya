@@ -206,11 +206,15 @@ impl ConnectionHandler {
 
         match socket_address.ip() {
             std::net::IpAddr::V4(_) => {
-                return Err(ConnectionError::ProtocolError(ProtocolError::Other("Pure IPv6 invariant violation: IPv4 connections are rejected")));
+                return Err(ConnectionError::ProtocolError(ProtocolError::Other(
+                    "Pure IPv6 invariant violation: IPv4 connections are rejected",
+                )));
             }
             std::net::IpAddr::V6(v6) => {
                 if v6.to_ipv4_mapped().is_some() || (v6.to_ipv4().is_some() && !v6.is_loopback() && !v6.is_unspecified()) {
-                    return Err(ConnectionError::ProtocolError(ProtocolError::Other("Pure IPv6 invariant violation: IPv4-mapped IPv6 connections are rejected")));
+                    return Err(ConnectionError::ProtocolError(ProtocolError::Other(
+                        "Pure IPv6 invariant violation: IPv4-mapped IPv6 connections are rejected",
+                    )));
                 }
             }
         }
@@ -362,7 +366,9 @@ impl ProtoP2p for ConnectionHandler {
             }
             std::net::IpAddr::V6(v6) => {
                 if v6.to_ipv4_mapped().is_some() || (v6.to_ipv4().is_some() && !v6.is_loopback() && !v6.is_unspecified()) {
-                    return Err(TonicStatus::invalid_argument("Pure IPv6 invariant violation: IPv4-mapped IPv6 connections are rejected"));
+                    return Err(TonicStatus::invalid_argument(
+                        "Pure IPv6 invariant violation: IPv4-mapped IPv6 connections are rejected",
+                    ));
                 }
             }
         }
@@ -374,10 +380,7 @@ impl ProtoP2p for ConnectionHandler {
             let mut limiter = self.prefix_limiter.lock().unwrap();
             limiter.try_accept(&ip)?;
         }
-        let prefix_guard = PrefixSlotGuard {
-            ip,
-            limiter: self.prefix_limiter.clone(),
-        };
+        let prefix_guard = PrefixSlotGuard { ip, limiter: self.prefix_limiter.clone() };
 
         // 2. Per-IP rate limit (sliding window) (F-H-18).
         {
@@ -454,11 +457,7 @@ mod tests {
 
         // 5 distinct /64 subnets all within 2606:4700:4700::/48
         let ips = (0..5)
-            .map(|i| {
-                IpAddress::from(std::net::IpAddr::V6(
-                    format!("2606:4700:4700:{:04x}::1", i).parse::<Ipv6Addr>().unwrap(),
-                ))
-            })
+            .map(|i| IpAddress::from(std::net::IpAddr::V6(format!("2606:4700:4700:{:04x}::1", i).parse::<Ipv6Addr>().unwrap())))
             .collect::<Vec<_>>();
 
         // First 4 (max 4 per /48): all accepted

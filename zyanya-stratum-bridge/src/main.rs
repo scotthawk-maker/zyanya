@@ -132,9 +132,7 @@ impl WireRpcBlock {
                 parents: h
                     .parents_by_level
                     .iter()
-                    .map(|lvl| WireRpcBlockLevelParents {
-                        parent_hashes: lvl.iter().map(|hash| hash.to_string()).collect(),
-                    })
+                    .map(|lvl| WireRpcBlockLevelParents { parent_hashes: lvl.iter().map(|hash| hash.to_string()).collect() })
                     .collect(),
                 hash_merkle_root: h.hash_merkle_root.to_string(),
                 accepted_id_merkle_root: h.accepted_id_merkle_root.to_string(),
@@ -264,12 +262,7 @@ struct GrpcSubmitter {
 #[async_trait::async_trait]
 impl BlockSubmitter for GrpcSubmitter {
     async fn submit_block(&self, block: RpcRawBlock) -> Result<(), String> {
-        let client = self
-            .client
-            .read()
-            .await
-            .clone()
-            .ok_or_else(|| "no active gRPC client".to_string())?;
+        let client = self.client.read().await.clone().ok_or_else(|| "no active gRPC client".to_string())?;
         let resp = client.submit_block(block, false).await.map_err(|e| e.to_string())?;
         if resp.report.is_success() {
             Ok(())
@@ -305,12 +298,7 @@ impl BridgeState {
         }
     }
 
-    async fn push_template(
-        &self,
-        raw_block: RpcRawBlock,
-        fixed_share_target: Option<Uint256>,
-        multiplier: u64,
-    ) -> Option<String> {
+    async fn push_template(&self, raw_block: RpcRawBlock, fixed_share_target: Option<Uint256>, multiplier: u64) -> Option<String> {
         let fp = TemplateFingerprint::from_header(&raw_block.header);
         {
             let jobs = self.jobs.read().await;
@@ -356,12 +344,7 @@ impl BridgeState {
                 self.shares_rejected.fetch_add(1, Ordering::Relaxed);
                 return Err((22, "Duplicate share"));
             }
-            (
-                Arc::clone(&job.pow_state),
-                job.share_target,
-                job.block_target,
-                job.raw_block.clone(),
-            )
+            (Arc::clone(&job.pow_state), job.share_target, job.block_target, job.raw_block.clone())
         };
 
         let pow = tokio::task::spawn_blocking(move || pow_state.calculate_pow(nonce))
@@ -580,9 +563,7 @@ async fn run_template_poller(
                     }
                 } else {
                     synced_warned = false;
-                    state
-                        .push_template(resp.block, fixed_share_target, share_multiplier)
-                        .await;
+                    state.push_template(resp.block, fixed_share_target, share_multiplier).await;
                 }
             }
             Err(e) => {
@@ -602,21 +583,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let pay_address = Address::try_from(cli.mining_address.as_str())
         .map_err(|e| format!("Invalid --mining-address '{}': {}", cli.mining_address, e))?;
-    let fixed_share_target = cli
-        .share_target
-        .as_deref()
-        .map(parse_share_target_hex)
-        .transpose()?;
+    let fixed_share_target = cli.share_target.as_deref().map(parse_share_target_hex).transpose()?;
     let rpc_url = normalize_grpc_url(&cli.rpcserver);
 
     let submitter = Arc::new(GrpcSubmitter { client: RwLock::new(None) });
     let state = Arc::new(BridgeState::new(submitter.clone()));
 
     let listener = TcpListener::bind(&cli.listen).await?;
-    info!(
-        "zyanya-stratum-bridge listening on {} (rpc={}, payout={})",
-        cli.listen, rpc_url, cli.mining_address
-    );
+    info!("zyanya-stratum-bridge listening on {} (rpc={}, payout={})", cli.listen, rpc_url, cli.mining_address);
 
     tokio::spawn(run_template_poller(
         rpc_url,
@@ -705,9 +679,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_stratum_session_accepts_valid_and_rejects_bad_share() {
-        let submitter = Arc::new(MockSubmitter {
-            submitted: StdMutex::new(Vec::new()),
-        });
+        let submitter = Arc::new(MockSubmitter { submitted: StdMutex::new(Vec::new()) });
         let state = Arc::new(BridgeState::new(submitter.clone()));
 
         // Use easy target (0x207fffff) where nonce 42 passes AstroBWTv3 + HeavyHash.
@@ -736,16 +708,12 @@ mod tests {
         let mut lines = BufReader::new(r).lines();
 
         // 1. subscribe
-        w.write_all(b"{\"id\":1,\"method\":\"mining.subscribe\",\"params\":[\"zyanya-miner/0.3.18\"]}\n")
-            .await
-            .unwrap();
+        w.write_all(b"{\"id\":1,\"method\":\"mining.subscribe\",\"params\":[\"zyanya-miner/0.3.18\"]}\n").await.unwrap();
         let sub: Value = serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
         assert!(sub["error"].is_null());
 
         // 2. authorize -> immediately receives mining.notify
-        w.write_all(b"{\"id\":2,\"method\":\"mining.authorize\",\"params\":[\"zyanyadev:worker1\",\"x\"]}\n")
-            .await
-            .unwrap();
+        w.write_all(b"{\"id\":2,\"method\":\"mining.authorize\",\"params\":[\"zyanyadev:worker1\",\"x\"]}\n").await.unwrap();
         let auth: Value = serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
         assert_eq!(auth["result"], Value::Bool(true));
 
@@ -755,10 +723,8 @@ mod tests {
         assert_eq!(notify["params"][2].as_str().unwrap().len(), 64);
 
         // 3. submit valid share & block solution (nonce = 42 = 0x2a)
-        let sub_valid = format!(
-            "{{\"id\":10,\"method\":\"mining.submit\",\"params\":[\"zyanyadev:worker1\",\"{}\",\"2a\"]}}\n",
-            job_id
-        );
+        let sub_valid =
+            format!("{{\"id\":10,\"method\":\"mining.submit\",\"params\":[\"zyanyadev:worker1\",\"{}\",\"2a\"]}}\n", job_id);
         w.write_all(sub_valid.as_bytes()).await.unwrap();
         let ok_resp: Value = serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
         assert_eq!(ok_resp["result"], Value::Bool(true));

@@ -53,10 +53,7 @@ impl Session {
                        --agent <label>       (agent identifier, default: autonomous-agent)\n  \
                        --out <file>          (output certificate JSON path)",
                 ),
-                (
-                    "session verify <cert_json_or_file>",
-                    "Cryptographically verify a session certificate against its master signature.",
-                ),
+                ("session verify <cert_json_or_file>", "Cryptographically verify a session certificate against its master signature."),
                 (
                     "session check <cert_file> <sompi> <recipient>",
                     "Perform pre-flight policy validation against spending limits and whitelist.",
@@ -73,10 +70,10 @@ impl Session {
             return Err(Error::WalletIsNotOpen);
         }
 
-        let mut max_per_tx: u64 = 50_000_000;       // 0.5 ZYAN
-        let mut daily_cap: u64 = 500_000_000;       // 5.0 ZYAN
+        let mut max_per_tx: u64 = 50_000_000; // 0.5 ZYAN
+        let mut daily_cap: u64 = 500_000_000; // 5.0 ZYAN
         let mut whitelist_vec: Vec<String> = Vec::new();
-        let mut ttl_seconds: u64 = 86_400;          // 24 hours
+        let mut ttl_seconds: u64 = 86_400; // 24 hours
         let mut agent_label = "autonomous-agent".to_string();
         let mut out_file: Option<String> = None;
 
@@ -119,10 +116,7 @@ impl Session {
             }
         }
 
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(|_| Error::custom("System clock before UNIX epoch"))?
-            .as_secs();
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| Error::custom("System clock before UNIX epoch"))?.as_secs();
 
         // 1. Get current account address and its public key
         let account = ctx.account().await?;
@@ -141,27 +135,17 @@ impl Session {
         let policy = SessionPolicy::new(max_per_tx, daily_cap, whitelist_vec.clone(), ttl_seconds, now);
 
         // 4. Generate ephemeral keypair & wrap into ScopedSessionKey
-        let (mut scoped_key, privkey_hex) = ScopedSessionKey::generate(
-            session_id.clone(),
-            agent_label.clone(),
-            master_pubkey_hex.clone(),
-            policy.clone(),
-        );
+        let (mut scoped_key, privkey_hex) =
+            ScopedSessionKey::generate(session_id.clone(), agent_label.clone(), master_pubkey_hex.clone(), policy.clone());
 
         // 5. Sign the certificate with master key
-        scoped_key
-            .certificate
-            .sign(&master_privkey)
-            .map_err(|e| Error::custom(format!("Failed to sign session certificate: {e}")))?;
+        scoped_key.certificate.sign(&master_privkey).map_err(|e| Error::custom(format!("Failed to sign session certificate: {e}")))?;
 
         // Verify immediately
-        scoped_key
-            .certificate
-            .verify()
-            .map_err(|e| Error::custom(format!("Self-verification of session certificate failed: {e}")))?;
+        scoped_key.certificate.verify().map_err(|e| Error::custom(format!("Self-verification of session certificate failed: {e}")))?;
 
-        let cert_json = serde_json::to_string_pretty(&scoped_key.certificate)
-            .map_err(|e| Error::custom(format!("Serialization error: {e}")))?;
+        let cert_json =
+            serde_json::to_string_pretty(&scoped_key.certificate).map_err(|e| Error::custom(format!("Serialization error: {e}")))?;
 
         tprintln!(ctx, "\n=======================================================");
         tprintln!(ctx, "       🛡️ SCOPED AGENT SESSION KEY GENERATED");
@@ -172,7 +156,11 @@ impl Session {
         tprintln!(ctx, "Ephemeral Pubkey:  {}", scoped_key.certificate.public_key);
         tprintln!(ctx, "Per-Tx Spend Max:  {} Sompi ({:.4} ZYAN)", max_per_tx, max_per_tx as f64 / 1e8);
         tprintln!(ctx, "Daily Velocity:    {} Sompi ({:.4} ZYAN)", daily_cap, daily_cap as f64 / 1e8);
-        tprintln!(ctx, "Whitelist Entries: {}", if whitelist_vec.is_empty() { "OPEN (Any target)".to_string() } else { whitelist_vec.join(", ") });
+        tprintln!(
+            ctx,
+            "Whitelist Entries: {}",
+            if whitelist_vec.is_empty() { "OPEN (Any target)".to_string() } else { whitelist_vec.join(", ") }
+        );
         tprintln!(ctx, "Expires At:        {} (TTL: {}s)", scoped_key.certificate.policy.expires_at, ttl_seconds);
         tprintln!(ctx, "Master Signature:  {}", scoped_key.certificate.master_signature.as_deref().unwrap_or("none"));
         tprintln!(ctx, "-------------------------------------------------------");
@@ -246,10 +234,7 @@ impl Session {
         // First verify signature
         cert.verify().map_err(|e| Error::custom(format!("Certificate signature invalid: {e}")))?;
 
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(|_| Error::custom("System clock error"))?
-            .as_secs();
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| Error::custom("System clock error"))?.as_secs();
 
         match cert.policy.check_spend(amount, destination, now) {
             Ok(()) => {

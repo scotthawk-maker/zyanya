@@ -196,11 +196,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let client_mgr = Arc::new(RpcClientManager::with_stats_only(cli.rpcserver.clone(), cli.stats_only));
     let write_state = if cli.stats_only || !is_write_enabled() { "disabled" } else { "ENABLED" };
-    println!(
-        " [*] Mode: {} | Explorer write endpoints: {}",
-        if cli.stats_only { "stats-only" } else { "explorer" },
-        write_state
-    );
+    println!(" [*] Mode: {} | Explorer write endpoints: {}", if cli.stats_only { "stats-only" } else { "explorer" }, write_state);
 
     // Test connection
     match client_mgr.ensure_connected().await {
@@ -312,10 +308,18 @@ mod tests {
         assert!(r_health.starts_with("HTTP/1.1 200 OK"), "unexpected healthz: {}", r_health);
         assert!(r_health.contains("\"status\":\"ok\""));
 
-        let r_post_stats = send_raw_http(addr, &format!("POST /api/stats HTTP/1.1\r\nHost: {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", addr)).await;
+        let r_post_stats = send_raw_http(
+            addr,
+            &format!("POST /api/stats HTTP/1.1\r\nHost: {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", addr),
+        )
+        .await;
         assert!(r_post_stats.starts_with("HTTP/1.1 405 Method Not Allowed"), "unexpected post stats: {}", r_post_stats);
 
-        let r_deploy = send_raw_http(addr, &format!("POST /api/deploy-contract HTTP/1.1\r\nHost: {}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}", addr)).await;
+        let r_deploy = send_raw_http(
+            addr,
+            &format!("POST /api/deploy-contract HTTP/1.1\r\nHost: {}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}", addr),
+        )
+        .await;
         assert!(r_deploy.starts_with("HTTP/1.1 404 Not Found"), "unexpected deploy in stats-only: {}", r_deploy);
 
         srv.abort();

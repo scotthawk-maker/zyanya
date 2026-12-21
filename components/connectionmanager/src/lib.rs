@@ -274,10 +274,7 @@ impl ConnectionManager {
         // Diversity-first eviction: evict from the most over-represented prefix family first
         let mut victims = Vec::with_capacity(to_evict_count);
         while victims.len() < to_evict_count && !prefix_groups.is_empty() {
-            let highest_prefix = prefix_groups
-                .iter()
-                .max_by_key(|(_, peers)| peers.len())
-                .map(|(k, _)| *k);
+            let highest_prefix = prefix_groups.iter().max_by_key(|(_, peers)| peers.len()).map(|(k, _)| *k);
 
             if let Some(prefix) = highest_prefix {
                 if let Some(peers) = prefix_groups.get_mut(&prefix) {

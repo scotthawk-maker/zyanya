@@ -52,13 +52,7 @@ pub struct SessionPolicy {
 
 impl SessionPolicy {
     /// Creates a new SessionPolicy with explicit limits and lifetime in seconds.
-    pub fn new(
-        max_spend_per_tx: u64,
-        daily_velocity_limit: u64,
-        contract_whitelist: Vec<String>,
-        ttl_seconds: u64,
-        now: u64,
-    ) -> Self {
+    pub fn new(max_spend_per_tx: u64, daily_velocity_limit: u64, contract_whitelist: Vec<String>, ttl_seconds: u64, now: u64) -> Self {
         Self {
             max_spend_per_tx,
             daily_velocity_limit,
@@ -73,55 +67,33 @@ impl SessionPolicy {
     pub fn check_spend(&self, amount: u64, recipient: &str, now: u64) -> Result<(), SessionPolicyError> {
         // 1. Check expiration
         if now >= self.expires_at {
-            return Err(SessionPolicyError::Expired {
-                expires_at: self.expires_at,
-                current_time: now,
-            });
+            return Err(SessionPolicyError::Expired { expires_at: self.expires_at, current_time: now });
         }
 
         // 2. Check per-transaction limit
         if amount > self.max_spend_per_tx {
-            return Err(SessionPolicyError::ExceedsPerTxLimit {
-                limit: self.max_spend_per_tx,
-                requested: amount,
-            });
+            return Err(SessionPolicyError::ExceedsPerTxLimit { limit: self.max_spend_per_tx, requested: amount });
         }
 
         // 3. Calculate effective daily spent (simulate 24-hour window rollover)
-        let effective_daily = if now.saturating_sub(self.daily_window_start) >= 86400 {
-            0
-        } else {
-            self.current_daily_spent
-        };
+        let effective_daily = if now.saturating_sub(self.daily_window_start) >= 86400 { 0 } else { self.current_daily_spent };
 
         // 4. Check cumulative daily velocity limit
         let new_daily = effective_daily.checked_add(amount).ok_or(SessionPolicyError::Overflow)?;
         if new_daily > self.daily_velocity_limit {
-            return Err(SessionPolicyError::ExceedsDailyLimit {
-                limit: self.daily_velocity_limit,
-                attempted_total: new_daily,
-            });
+            return Err(SessionPolicyError::ExceedsDailyLimit { limit: self.daily_velocity_limit, attempted_total: new_daily });
         }
 
         // 5. Check destination whitelist
-        if !self.contract_whitelist.is_empty()
-            && !self.contract_whitelist.iter().any(|allowed| allowed == recipient)
-        {
-            return Err(SessionPolicyError::DestinationNotWhitelisted {
-                recipient: recipient.to_string(),
-            });
+        if !self.contract_whitelist.is_empty() && !self.contract_whitelist.iter().any(|allowed| allowed == recipient) {
+            return Err(SessionPolicyError::DestinationNotWhitelisted { recipient: recipient.to_string() });
         }
 
         Ok(())
     }
 
     /// Validates an outbound transaction and records the spent amount into the daily velocity meter.
-    pub fn validate_and_record_spend(
-        &mut self,
-        amount: u64,
-        recipient: &str,
-        now: u64,
-    ) -> Result<(), SessionPolicyError> {
+    pub fn validate_and_record_spend(&mut self, amount: u64, recipient: &str, now: u64) -> Result<(), SessionPolicyError> {
         // Perform standard checks
         self.check_spend(amount, recipient, now)?;
 
@@ -158,21 +130,8 @@ pub struct SessionCertificate {
 
 impl SessionCertificate {
     /// Creates a new SessionCertificate.
-    pub fn new(
-        session_id: String,
-        agent_label: String,
-        public_key: String,
-        master_public_key: String,
-        policy: SessionPolicy,
-    ) -> Self {
-        Self {
-            session_id,
-            agent_label,
-            public_key,
-            policy,
-            master_public_key,
-            master_signature: None,
-        }
+    pub fn new(session_id: String, agent_label: String, public_key: String, master_public_key: String, policy: SessionPolicy) -> Self {
+        Self { session_id, agent_label, public_key, policy, master_public_key, master_signature: None }
     }
 
     /// Canonical payload string used for signing and verification.
@@ -224,16 +183,11 @@ impl SessionCertificate {
         let mut master_pk_bytes = [0u8; 32];
         faster_hex::hex_decode(self.master_public_key.as_bytes(), &mut master_pk_bytes)
             .map_err(|_| SessionPolicyError::InvalidSignature)?;
-        let xonly_pk =
-            secp256k1::XOnlyPublicKey::from_slice(&master_pk_bytes).map_err(|_| SessionPolicyError::InvalidSignature)?;
+        let xonly_pk = secp256k1::XOnlyPublicKey::from_slice(&master_pk_bytes).map_err(|_| SessionPolicyError::InvalidSignature)?;
 
         let payload = self.payload_for_signing();
-        crate::message::verify_message(
-            &crate::message::PersonalMessage(&payload),
-            &sig_bytes.to_vec(),
-            &xonly_pk,
-        )
-        .map_err(|_| SessionPolicyError::InvalidSignature)?;
+        crate::message::verify_message(&crate::message::PersonalMessage(&payload), &sig_bytes.to_vec(), &xonly_pk)
+            .map_err(|_| SessionPolicyError::InvalidSignature)?;
 
         Ok(())
     }
@@ -248,19 +202,11 @@ pub struct ScopedSessionKey {
 impl ScopedSessionKey {
     /// Creates a new ScopedSessionKey wrapping the ephemeral secret key.
     pub fn new(certificate: SessionCertificate, private_key_bytes: Vec<u8>) -> Self {
-        Self {
-            certificate,
-            private_key: Secret::new(private_key_bytes),
-        }
+        Self { certificate, private_key: Secret::new(private_key_bytes) }
     }
 
     /// Generates a new ephemeral Secp256k1 keypair and builds a ScopedSessionKey with an unsigned certificate.
-    pub fn generate(
-        session_id: String,
-        agent_label: String,
-        master_public_key: String,
-        policy: SessionPolicy,
-    ) -> (Self, String) {
+    pub fn generate(session_id: String, agent_label: String, master_public_key: String, policy: SessionPolicy) -> (Self, String) {
         let secp = secp256k1::Secp256k1::new();
         let (secret_key, public_key) = secp.generate_keypair(&mut rand::thread_rng());
         let (xonly, _) = public_key.x_only_public_key();
@@ -268,13 +214,7 @@ impl ScopedSessionKey {
         let privkey_bytes = secret_key.secret_bytes().to_vec();
         let privkey_hex = faster_hex::hex_string(&privkey_bytes);
 
-        let cert = SessionCertificate::new(
-            session_id,
-            agent_label,
-            pubkey_hex,
-            master_public_key,
-            policy,
-        );
+        let cert = SessionCertificate::new(session_id, agent_label, pubkey_hex, master_public_key, policy);
 
         let scoped_key = Self::new(cert, privkey_bytes);
         (scoped_key, privkey_hex)
@@ -299,10 +239,10 @@ mod tests {
     fn test_per_tx_spend_limit_enforced() {
         let now = 1726000000;
         let mut policy = SessionPolicy::new(
-            50_000_000,   // max 0.5 ZYAN per tx
-            500_000_000,  // max 5.0 ZYAN per day
-            vec![],       // open whitelist
-            86400,        // 24h TTL
+            50_000_000,  // max 0.5 ZYAN per tx
+            500_000_000, // max 5.0 ZYAN per day
+            vec![],      // open whitelist
+            86400,       // 24h TTL
             now,
         );
 
@@ -311,23 +251,17 @@ mod tests {
 
         // Violating spend: 60,000,000 > 50,000,000
         let res = policy.validate_and_record_spend(60_000_000, "zyanya:qqtest", now);
-        assert_eq!(
-            res,
-            Err(SessionPolicyError::ExceedsPerTxLimit {
-                limit: 50_000_000,
-                requested: 60_000_000,
-            })
-        );
+        assert_eq!(res, Err(SessionPolicyError::ExceedsPerTxLimit { limit: 50_000_000, requested: 60_000_000 }));
     }
 
     #[test]
     fn test_daily_velocity_limit_and_rollover() {
         let now = 1726000000;
         let mut policy = SessionPolicy::new(
-            50_000_000,   // max 0.5 ZYAN per tx
-            100_000_000,  // max 1.0 ZYAN per day
+            50_000_000,  // max 0.5 ZYAN per tx
+            100_000_000, // max 1.0 ZYAN per day
             vec![],
-            86400 * 7,    // 7-day TTL
+            86400 * 7, // 7-day TTL
             now,
         );
 
@@ -341,13 +275,7 @@ mod tests {
 
         // Spend 3: Attempt another 10M within same day -> Rejected
         let res = policy.validate_and_record_spend(10_000_000, "zyanya:qq3", now + 200);
-        assert_eq!(
-            res,
-            Err(SessionPolicyError::ExceedsDailyLimit {
-                limit: 100_000_000,
-                attempted_total: 110_000_000,
-            })
-        );
+        assert_eq!(res, Err(SessionPolicyError::ExceedsDailyLimit { limit: 100_000_000, attempted_total: 110_000_000 }));
 
         // Advance time by 86,401 seconds (next day rollover)
         let next_day = now + 86401;
@@ -365,13 +293,7 @@ mod tests {
 
         // After expiry: Rejected
         let res = policy.validate_and_record_spend(10_000_000, "zyanya:qq1", now + 3601);
-        assert_eq!(
-            res,
-            Err(SessionPolicyError::Expired {
-                expires_at: now + 3600,
-                current_time: now + 3601,
-            })
-        );
+        assert_eq!(res, Err(SessionPolicyError::Expired { expires_at: now + 3600, current_time: now + 3601 }));
     }
 
     #[test]
@@ -380,13 +302,8 @@ mod tests {
         let authorized_dex = "zyanya:qq8fdex000000000000000000000000000000000".to_string();
         let authorized_bonding = "zyanya:qq2abonding00000000000000000000000000000".to_string();
 
-        let mut policy = SessionPolicy::new(
-            50_000_000,
-            500_000_000,
-            vec![authorized_dex.clone(), authorized_bonding.clone()],
-            86400,
-            now,
-        );
+        let mut policy =
+            SessionPolicy::new(50_000_000, 500_000_000, vec![authorized_dex.clone(), authorized_bonding.clone()], 86400, now);
 
         // Allowed target
         assert!(policy.validate_and_record_spend(10_000_000, &authorized_dex, now).is_ok());
@@ -394,12 +311,7 @@ mod tests {
         // Unauthorized target -> Rejected
         let unauthorized_target = "zyanya:qqattacker00000000000000000000000000000";
         let res = policy.validate_and_record_spend(10_000_000, unauthorized_target, now);
-        assert_eq!(
-            res,
-            Err(SessionPolicyError::DestinationNotWhitelisted {
-                recipient: unauthorized_target.to_string(),
-            })
-        );
+        assert_eq!(res, Err(SessionPolicyError::DestinationNotWhitelisted { recipient: unauthorized_target.to_string() }));
     }
 
     #[test]
@@ -429,12 +341,8 @@ mod tests {
         let master_sk_bytes = master_sk.secret_bytes();
 
         let policy = SessionPolicy::new(25_000_000, 250_000_000, vec!["zyanya:dex".to_string()], 86400, now);
-        let (mut scoped_key, _ephemeral_privkey_hex) = ScopedSessionKey::generate(
-            "sess-crypt-001".to_string(),
-            "defi-agent".to_string(),
-            master_pk_hex,
-            policy,
-        );
+        let (mut scoped_key, _ephemeral_privkey_hex) =
+            ScopedSessionKey::generate("sess-crypt-001".to_string(), "defi-agent".to_string(), master_pk_hex, policy);
 
         // Initially unsigned: verify fails
         assert_eq!(scoped_key.certificate.verify(), Err(SessionPolicyError::InvalidSignature));
@@ -457,12 +365,8 @@ mod tests {
         let master_sk_bytes = master_sk.secret_bytes();
 
         let policy = SessionPolicy::new(10_000_000, 100_000_000, vec!["zyanya:dex".to_string()], 3600, now);
-        let (mut scoped_key, _) = ScopedSessionKey::generate(
-            "sess-tamper-001".to_string(),
-            "trading-bot".to_string(),
-            master_pk_hex,
-            policy,
-        );
+        let (mut scoped_key, _) =
+            ScopedSessionKey::generate("sess-tamper-001".to_string(), "trading-bot".to_string(), master_pk_hex, policy);
 
         assert!(scoped_key.certificate.sign(&master_sk_bytes).is_ok());
         assert!(scoped_key.certificate.verify().is_ok());
@@ -487,7 +391,7 @@ mod tests {
         let master_sk_bytes = master_sk.secret_bytes();
 
         let policy = SessionPolicy::new(10_000_000, 100_000_000, vec!["zyanya:dex".to_string()], 3600, now);
-        
+
         let mut cert1 = SessionCertificate::new(
             "sess\nalpha".to_string(),
             "trading-bot".to_string(),

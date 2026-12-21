@@ -460,7 +460,7 @@ impl RpcClientManager {
             let mut hash_store = self.metadata_hash_store.lock().await;
             hash_store.insert(address.to_string(), committed_hash);
             hash_store.insert(address.to_lowercase(), committed_hash);
-            
+
             let hashes_path = format!("{}.hashes.json", self.metadata_path);
             if let Ok(hashes_json) = serde_json::to_string_pretty(&*hash_store) {
                 let _ = write_atomic(std::path::Path::new(&hashes_path), hashes_json.as_bytes());
@@ -1639,8 +1639,11 @@ impl RpcClientManager {
                             }
                         }
 
-                        let selected_parent = block.verbose_data.as_ref().map(|v| v.selected_parent_hash.to_string()).unwrap_or_default();
-                        if selected_parent.is_empty() || selected_parent == "0000000000000000000000000000000000000000000000000000000000000000" {
+                        let selected_parent =
+                            block.verbose_data.as_ref().map(|v| v.selected_parent_hash.to_string()).unwrap_or_default();
+                        if selected_parent.is_empty()
+                            || selected_parent == "0000000000000000000000000000000000000000000000000000000000000000"
+                        {
                             break;
                         }
                         if let Ok(next_hash) = RpcHash::from_str(&selected_parent) {

@@ -80,7 +80,7 @@ pub fn calc_level_from_pow(pow: Uint256, max_block_level: BlockLevel) -> BlockLe
 mod tests {
     use super::*;
     use spectrex::astrobwtv3;
-    use zyanya_consensus_core::{config::params::TESTNET_GENESIS, header::Header, hashing, Hash};
+    use zyanya_consensus_core::{config::params::TESTNET_GENESIS, hashing, header::Header, Hash};
     use zyanya_hashes::PowHash;
 
     const VECTORS_JSON: &str = include_str!("../../../docs/astrobwtv3_vectors.json");
@@ -104,10 +104,7 @@ mod tests {
         // 1. Raw AstroBWTv3 vectors
         let raw0_in = [0u8; 32];
         let raw0_out = astrobwtv3::astrobwtv3_hash(&raw0_in);
-        assert_eq!(
-            hex_encode(&raw0_out),
-            "481071260af5456a81fc11fbc0f484a777a5cadcf891af1b8422b41e2da73d19"
-        );
+        assert_eq!(hex_encode(&raw0_out), "481071260af5456a81fc11fbc0f484a777a5cadcf891af1b8422b41e2da73d19");
         assert_json_contains("astrobwtv3_hash_hex", &hex_encode(&raw0_out));
 
         let mut raw1_in = [0u8; 32];
@@ -115,10 +112,7 @@ mod tests {
             *b = i as u8;
         }
         let raw1_out = astrobwtv3::astrobwtv3_hash(&raw1_in);
-        assert_eq!(
-            hex_encode(&raw1_out),
-            "11cd306416df0daa4b24080a2862141c46585dbb324ce891bb2c272729d04445"
-        );
+        assert_eq!(hex_encode(&raw1_out), "11cd306416df0daa4b24080a2862141c46585dbb324ce891bb2c272729d04445");
         assert_json_contains("astrobwtv3_hash_hex", &hex_encode(&raw1_out));
 
         // 2. Testnet genesis header components
@@ -131,22 +125,10 @@ mod tests {
         let (tn_passes, tn_pow) = tn_state.check_pow(tn_gen.nonce);
         assert!(!tn_passes);
         assert_eq!(calc_block_level_check_pow(&tn_gen, 250), (250, true));
-        assert_eq!(
-            tn_pre.to_string(),
-            "d26933b553be9faefb355c3784f6d6f79abc359e4b05751582d0236b825023c2"
-        );
-        assert_eq!(
-            tn_pow_in.to_string(),
-            "f6e809b838cef06a55e771fa46082f63b396bbe4100c4f42196cee5248340c71"
-        );
-        assert_eq!(
-            hex_encode(&tn_bwt),
-            "03caf2b2d6bb77ffc28edc518b9d79fc134ec1075a80e4b593da2b6b067ab1b3"
-        );
-        assert_eq!(
-            tn_heavy.to_string(),
-            "9b10f7148e915f31c1995cfc544e88bb030890b20e35a49a5f7f6783b4ce21ba"
-        );
+        assert_eq!(tn_pre.to_string(), "d26933b553be9faefb355c3784f6d6f79abc359e4b05751582d0236b825023c2");
+        assert_eq!(tn_pow_in.to_string(), "f6e809b838cef06a55e771fa46082f63b396bbe4100c4f42196cee5248340c71");
+        assert_eq!(hex_encode(&tn_bwt), "03caf2b2d6bb77ffc28edc518b9d79fc134ec1075a80e4b593da2b6b067ab1b3");
+        assert_eq!(tn_heavy.to_string(), "9b10f7148e915f31c1995cfc544e88bb030890b20e35a49a5f7f6783b4ce21ba");
         assert_json_contains("pre_pow_hash_hex", &tn_pre.to_string());
         assert_json_contains("heavy_hash_hex", &tn_heavy.to_string());
         assert_json_contains("pow_u256_be_hex", &hex_encode(&tn_pow.to_be_bytes()));
@@ -175,30 +157,12 @@ mod tests {
         assert!(ng_passes);
         assert!(ng_pow <= ng_state.target);
         assert_eq!(calc_block_level_check_pow(&ng, 250), (0, true));
-        assert_eq!(
-            ng.hash.to_string(),
-            "48eeddf8f3ef3d160b97b8eada5354ed18de23782698b97f17ebb135debf47a2"
-        );
-        assert_eq!(
-            ng_pre.to_string(),
-            "5c390a58bb0ead6e713d8bfd8bad4166e5e62c40318d8e0696a844f2b16b4260"
-        );
-        assert_eq!(
-            ng_pow_in.to_string(),
-            "5e4d1f2a55c39ec4df28d94b9ba7697c58d379f4e5ef4e756e55559388bf49a7"
-        );
-        assert_eq!(
-            hex_encode(&ng_bwt),
-            "0e3d0c7b60ca1b6248f4bf245d3606f5f8a4e7d1b96463685e07e9345a9f6d23"
-        );
-        assert_eq!(
-            ng_heavy.to_string(),
-            "5ab6d49d9be6fc6d2f3e7e3bddd1b1ab06649bd61536bac47e653c36f1d28348"
-        );
-        assert_eq!(
-            hex_encode(&ng_pow.to_be_bytes()),
-            "4883d2f1363c657ec4ba3615d69b6406abb1d1dd3b7e3e2f6dfce69b9dd4b65a"
-        );
+        assert_eq!(ng.hash.to_string(), "48eeddf8f3ef3d160b97b8eada5354ed18de23782698b97f17ebb135debf47a2");
+        assert_eq!(ng_pre.to_string(), "5c390a58bb0ead6e713d8bfd8bad4166e5e62c40318d8e0696a844f2b16b4260");
+        assert_eq!(ng_pow_in.to_string(), "5e4d1f2a55c39ec4df28d94b9ba7697c58d379f4e5ef4e756e55559388bf49a7");
+        assert_eq!(hex_encode(&ng_bwt), "0e3d0c7b60ca1b6248f4bf245d3606f5f8a4e7d1b96463685e07e9345a9f6d23");
+        assert_eq!(ng_heavy.to_string(), "5ab6d49d9be6fc6d2f3e7e3bddd1b1ab06649bd61536bac47e653c36f1d28348");
+        assert_eq!(hex_encode(&ng_pow.to_be_bytes()), "4883d2f1363c657ec4ba3615d69b6406abb1d1dd3b7e3e2f6dfce69b9dd4b65a");
         assert_json_contains("header_hash_hex", &ng.hash.to_string());
         assert_json_contains("pow_input_hash_hex", &ng_pow_in.to_string());
         assert_json_contains("astrobwtv3_hash_hex", &hex_encode(&ng_bwt));

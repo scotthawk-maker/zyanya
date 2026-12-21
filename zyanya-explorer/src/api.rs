@@ -125,11 +125,7 @@ pub async fn api_info_handler(State(client): State<Arc<RpcClientManager>>) -> Re
 pub async fn api_stats_handler(State(client): State<Arc<RpcClientManager>>) -> Response {
     match client.get_stats(is_write_enabled()).await {
         Ok(stats) => Json(stats).into_response(),
-        Err(err) => (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(serde_json::json!({ "status": "degraded", "error": err })),
-        )
-            .into_response(),
+        Err(err) => (StatusCode::SERVICE_UNAVAILABLE, Json(serde_json::json!({ "status": "degraded", "error": err }))).into_response(),
     }
 }
 
@@ -155,10 +151,7 @@ pub async fn wrpc_resolver_handler(Path((network, tls, encoding)): Path<(String,
     };
 
     let Some(url) = url.filter(|u| !u.trim().is_empty()) else {
-        return (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(serde_json::json!({ "error": "public wrpc endpoint not configured" })),
-        )
+        return (StatusCode::SERVICE_UNAVAILABLE, Json(serde_json::json!({ "error": "public wrpc endpoint not configured" })))
             .into_response();
     };
 
@@ -674,11 +667,7 @@ async fn execute_mcp_tool(
             }))
         }
         "zyanya_get_balance" => {
-            let addr_str = args
-                .get("address")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default()
-                .trim();
+            let addr_str = args.get("address").and_then(|v| v.as_str()).unwrap_or_default().trim();
             if addr_str.is_empty() {
                 return Err((-32602, "Invalid params: 'address' parameter required".to_string()));
             }
@@ -760,7 +749,11 @@ async fn execute_mcp_tool(
         }
         "zyanya_send_transaction" => {
             if check_write_enabled().is_err() {
-                return Err((-32003, "Policy Violation: Explorer write operations are disabled on this node (ZYANYA_EXPLORER_ENABLE_WRITE=false)".to_string()));
+                return Err((
+                    -32003,
+                    "Policy Violation: Explorer write operations are disabled on this node (ZYANYA_EXPLORER_ENABLE_WRITE=false)"
+                        .to_string(),
+                ));
             }
             let recipient = args.get("recipient").and_then(|v| v.as_str()).unwrap_or_default().trim().to_string();
             let amount_sompi = args.get("amount_sompi").and_then(|v| v.as_u64()).unwrap_or_default();
@@ -781,10 +774,7 @@ async fn execute_mcp_tool(
                     return Err((-32003, format!("Policy Violation: {}", e)));
                 }
 
-                let now = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_secs();
+                let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
 
                 let mut effective_policy = cert.policy.clone();
                 effective_policy.current_daily_spent = 0;
@@ -807,17 +797,14 @@ async fn execute_mcp_tool(
 
                 {
                     let mut vel_map = client.session_velocities.lock().await;
-                    vel_map.insert(
-                        cert.session_id.clone(),
-                        (effective_policy.current_daily_spent, effective_policy.daily_window_start),
-                    );
+                    vel_map
+                        .insert(cert.session_id.clone(), (effective_policy.current_daily_spent, effective_policy.daily_window_start));
                 }
 
                 if let Some(tx_hex) = tx_hex_val {
                     let clean_hex = tx_hex.trim().trim_start_matches("0x");
                     if !clean_hex.is_empty() {
-                        let bytes = <Vec<u8>>::from_hex(clean_hex)
-                            .map_err(|e| (-32602, format!("Invalid tx_hex: {}", e)))?;
+                        let bytes = <Vec<u8>>::from_hex(clean_hex).map_err(|e| (-32602, format!("Invalid tx_hex: {}", e)))?;
                         let rpc_tx: RpcTransaction = serde_json::from_slice(&bytes)
                             .or_else(|_| serde_json::from_str(std::str::from_utf8(&bytes).unwrap_or("")))
                             .map_err(|e| (-32602, format!("Failed to parse transaction from tx_hex: {}", e)))?;
@@ -828,11 +815,13 @@ async fn execute_mcp_tool(
 
                         let agent_pk_bytes = <Vec<u8>>::from_hex(&cert.public_key)
                             .map_err(|_| (-32003, "Policy Violation: Invalid agent public key format".to_string()))?;
-                        let agent_addr = zyanya_addresses::Address::new(prefix, zyanya_addresses::Version::PubKey, &agent_pk_bytes).to_string();
+                        let agent_addr =
+                            zyanya_addresses::Address::new(prefix, zyanya_addresses::Version::PubKey, &agent_pk_bytes).to_string();
 
                         let master_pk_bytes = <Vec<u8>>::from_hex(&cert.master_public_key)
                             .map_err(|_| (-32003, "Policy Violation: Invalid master public key format".to_string()))?;
-                        let master_addr = zyanya_addresses::Address::new(prefix, zyanya_addresses::Version::PubKey, &master_pk_bytes).to_string();
+                        let master_addr =
+                            zyanya_addresses::Address::new(prefix, zyanya_addresses::Version::PubKey, &master_pk_bytes).to_string();
 
                         let mut actual_recipient_sompi: u64 = 0;
                         for out in &rpc_tx.outputs {
@@ -847,12 +836,18 @@ async fn execute_mcp_tool(
                             } else if effective_policy.contract_whitelist.contains(&out_addr_str) {
                                 // Whitelisted allowed
                             } else {
-                                return Err((-32003, "Policy Violation: Transaction contains unauthorized output destination".to_string()));
+                                return Err((
+                                    -32003,
+                                    "Policy Violation: Transaction contains unauthorized output destination".to_string(),
+                                ));
                             }
                         }
 
                         if actual_recipient_sompi != amount_sompi {
-                            return Err((-32003, "Policy Violation: Transaction actual recipient output does not match authorized amount".to_string()));
+                            return Err((
+                                -32003,
+                                "Policy Violation: Transaction actual recipient output does not match authorized amount".to_string(),
+                            ));
                         }
 
                         let grpc = client.ensure_connected().await.map_err(|e| (-32603, e))?;
@@ -889,40 +884,31 @@ async fn execute_mcp_tool(
     }
 }
 
-pub async fn mcp_rpc_handler(
-    State(client): State<Arc<RpcClientManager>>,
-    body: axum::body::Bytes,
-) -> Response {
+pub async fn mcp_rpc_handler(State(client): State<Arc<RpcClientManager>>, body: axum::body::Bytes) -> Response {
     let req: JsonRpcRequest = match serde_json::from_slice(&body) {
         Ok(r) => r,
         Err(e) => return jsonrpc_error(None, -32700, &format!("Parse error: {}", e)),
     };
 
     match req.method.as_str() {
-        "initialize" => {
-            jsonrpc_success(
-                req.id,
-                serde_json::json!({
-                    "protocolVersion": "2024-11-05",
-                    "capabilities": {
-                        "tools": {
-                            "listChanged": false
-                        }
-                    },
-                    "serverInfo": {
-                        "name": "zyanya-webmcp",
-                        "version": "1.0.0"
-                    },
-                    "instructions": "Zyanya GhostDAG L1 Agentic WebMCP Gateway. Use tools to query DAG state, inspect blocks, check mining targets, and submit session-authorized transactions."
-                }),
-            )
-        }
-        "ping" => {
-            jsonrpc_success(req.id, serde_json::json!({}))
-        }
-        "notifications/initialized" => {
-            jsonrpc_success(req.id, serde_json::json!({}))
-        }
+        "initialize" => jsonrpc_success(
+            req.id,
+            serde_json::json!({
+                "protocolVersion": "2024-11-05",
+                "capabilities": {
+                    "tools": {
+                        "listChanged": false
+                    }
+                },
+                "serverInfo": {
+                    "name": "zyanya-webmcp",
+                    "version": "1.0.0"
+                },
+                "instructions": "Zyanya GhostDAG L1 Agentic WebMCP Gateway. Use tools to query DAG state, inspect blocks, check mining targets, and submit session-authorized transactions."
+            }),
+        ),
+        "ping" => jsonrpc_success(req.id, serde_json::json!({})),
+        "notifications/initialized" => jsonrpc_success(req.id, serde_json::json!({})),
         "tools/list" => {
             let manifest: serde_json::Value = match serde_json::from_str(MCP_JSON) {
                 Ok(v) => v,
@@ -942,15 +928,11 @@ pub async fn mcp_rpc_handler(
                 Err((code, msg)) => jsonrpc_error(req.id, code, &msg),
             }
         }
-        other if other.starts_with("zyanya_") => {
-            match execute_mcp_tool(&client, other, req.params).await {
-                Ok(val) => jsonrpc_success(req.id, val),
-                Err((code, msg)) => jsonrpc_error(req.id, code, &msg),
-            }
-        }
-        unknown => {
-            jsonrpc_error(req.id, -32601, &format!("Method not found: {}", unknown))
-        }
+        other if other.starts_with("zyanya_") => match execute_mcp_tool(&client, other, req.params).await {
+            Ok(val) => jsonrpc_success(req.id, val),
+            Err((code, msg)) => jsonrpc_error(req.id, code, &msg),
+        },
+        unknown => jsonrpc_error(req.id, -32601, &format!("Method not found: {}", unknown)),
     }
 }
 
@@ -1037,10 +1019,7 @@ mod tests {
         let _env_guard = ENV_LOCK.lock().await;
         std::env::set_var("ZYANYA_EXPLORER_ENABLE_WRITE", "1");
         let client = test_client_manager();
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
 
         // 1. Generate master key and signed certificate
         let secp = secp256k1::Secp256k1::new();
@@ -1052,13 +1031,7 @@ mod tests {
         let master_pk_hex = faster_hex::hex_string(&master_xonly.serialize());
 
         // Policy: max 50M sompi per tx, daily limit 100M sompi, whitelist "zyanya:qq_authorized_dex"
-        let policy = SessionPolicy::new(
-            50_000_000,
-            100_000_000,
-            vec!["zyanya:qq_authorized_dex".to_string()],
-            3600,
-            now,
-        );
+        let policy = SessionPolicy::new(50_000_000, 100_000_000, vec!["zyanya:qq_authorized_dex".to_string()], 3600, now);
 
         let (mut scoped_key, _) = ScopedSessionKey::generate(
             "sess-failclosed-test-01".to_string(),
@@ -1153,12 +1126,8 @@ mod tests {
             current_daily_spent: 0,
             daily_window_start: now.saturating_sub(200),
         };
-        let (mut expired_key, _) = ScopedSessionKey::generate(
-            "sess-expired-01".to_string(),
-            "expired-agent".to_string(),
-            master_pk_hex,
-            expired_policy,
-        );
+        let (mut expired_key, _) =
+            ScopedSessionKey::generate("sess-expired-01".to_string(), "expired-agent".to_string(), master_pk_hex, expired_policy);
         expired_key.certificate.sign(&master_sk_bytes).expect("sign");
         let expired_json = serde_json::to_value(&expired_key.certificate).expect("serialize");
         let expired_req = serde_json::json!({
@@ -1181,11 +1150,9 @@ mod tests {
         assert!(!is_write_enabled());
 
         let client = test_client_manager();
-        let resp_deploy = api_deploy_contract_handler(
-            State(client.clone()),
-            Json(DeployContractReq { bytecode: "00".to_string(), gas: None }),
-        )
-        .await;
+        let resp_deploy =
+            api_deploy_contract_handler(State(client.clone()), Json(DeployContractReq { bytecode: "00".to_string(), gas: None }))
+                .await;
         assert_eq!(resp_deploy.status(), StatusCode::SERVICE_UNAVAILABLE);
 
         let resp_token = api_unsigned_deploy_token_handler(
@@ -1241,22 +1208,12 @@ mod tests {
         std::env::remove_var("ZYANYA_WRPC_PUBLIC_ID");
 
         // 503 when unset
-        let resp_unset = wrpc_resolver_handler(Path((
-            "testnet-10".to_string(),
-            "any".to_string(),
-            "borsh".to_string(),
-        )))
-        .await;
+        let resp_unset = wrpc_resolver_handler(Path(("testnet-10".to_string(), "any".to_string(), "borsh".to_string()))).await;
         assert_eq!(resp_unset.status(), StatusCode::SERVICE_UNAVAILABLE);
 
         // 200 when configured
         std::env::set_var("ZYANYA_WRPC_PUBLIC_URL", "wss://wrpc.zyanya.dev");
-        let resp_ok = wrpc_resolver_handler(Path((
-            "testnet-10".to_string(),
-            "any".to_string(),
-            "borsh".to_string(),
-        )))
-        .await;
+        let resp_ok = wrpc_resolver_handler(Path(("testnet-10".to_string(), "any".to_string(), "borsh".to_string()))).await;
         assert_eq!(resp_ok.status(), StatusCode::OK);
         let body = axum::body::to_bytes(resp_ok.into_body(), 1024).await.unwrap();
         let val: serde_json::Value = serde_json::from_slice(&body).unwrap();
@@ -1264,16 +1221,9 @@ mod tests {
         assert_eq!(val["url"], "wss://wrpc.zyanya.dev");
 
         // 404 on unsupported network
-        let resp_net = wrpc_resolver_handler(Path((
-            "mainnet".to_string(),
-            "any".to_string(),
-            "borsh".to_string(),
-        )))
-        .await;
+        let resp_net = wrpc_resolver_handler(Path(("mainnet".to_string(), "any".to_string(), "borsh".to_string()))).await;
         assert_eq!(resp_net.status(), StatusCode::NOT_FOUND);
 
         std::env::remove_var("ZYANYA_WRPC_PUBLIC_URL");
     }
 }
-
-

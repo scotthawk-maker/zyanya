@@ -10,7 +10,9 @@ pub trait StateBackend {
     /// Read compiled bytecode for a given contract address.
     fn get_code(&self, contract_address: &[u8; 32]) -> Result<Vec<u8>, VMError>;
     /// Checkpoint the current state, returning an identifier for rollback.
-    fn checkpoint(&mut self) -> usize { 0 }
+    fn checkpoint(&mut self) -> usize {
+        0
+    }
     /// Rollback the state to a previous checkpoint.
     fn rollback(&mut self, _checkpoint: usize) {}
 }
