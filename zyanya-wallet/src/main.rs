@@ -135,15 +135,28 @@ async fn main() -> ExitCode {
 
     // 1. Generate key CLI command (raw hex)
     if cli.generate_key {
-        let keypair = WalletKeypair::generate(prefix);
-        println!("Generated New Zyanya Raw Hex Keypair:");
+        let save_path = cli.keyfile.unwrap_or_else(WalletKeypair::default_key_path);
+        // Never print the address of a key that is not on disk. The installers record the printed address,
+        // and coins sent to an address without a saved key are lost.
+        let (title, result) = if save_path.exists() && !cli.force {
+            ("Key file already exists. No new key was made. Its address is:", WalletKeypair::load_from_file(&save_path, prefix))
+        } else {
+            let keypair = WalletKeypair::generate(prefix);
+            ("Generated New Zyanya Raw Hex Keypair:", keypair.save_to_file(&save_path).map(|_| keypair))
+        };
+        let keypair = match result {
+            Ok(k) => k,
+            Err(e) => {
+                eprintln!("Error with key file {}: {}", save_path.display(), e);
+                return ExitCode::FAILURE;
+            }
+        };
+        println!("{title}");
         println!("  Address:   {}", keypair.address);
         if cli.show_secret {
             println!("  SecretKey: {}", keypair.secret_hex());
         }
-
-        let save_path = cli.keyfile.unwrap_or_else(WalletKeypair::default_key_path);
-        save_key_guarded(&keypair, &save_path, cli.force);
+        println!("Key file: {}", save_path.display());
         return ExitCode::SUCCESS;
     }
 
