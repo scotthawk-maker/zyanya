@@ -27,8 +27,8 @@ if [ ! -d "${HOME}/x-tools/${CTNG_PRESET}" ] || [ ! -f "${PRESET_HASH_FILE}" ] |
   # Use version 1.27.
   git checkout crosstool-ng-1.27.0
 
-  # The only musl mirror in 1.27.0 (http://www.musl-libc.org) does not respond.
-  sed -i "s#http://www.musl-libc.org/releases#https://musl.libc.org/releases#" packages/musl/package.desc
+  # GitHub runners cannot reach the musl servers, so try the Buildroot mirror first.
+  sed -i "s#http://www.musl-libc.org/releases#https://sources.buildroot.net/musl https://musl.libc.org/releases#" packages/musl/package.desc
   ./bootstrap
   ./configure "--prefix=${HOME}/ctng"
   make
