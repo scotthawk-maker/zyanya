@@ -47,16 +47,10 @@ Zyanya was born out of the cypherpunk ethos of pure fair launch:
 
 ---
 
-### 4. Subnetwork 3 Protocol Fees & Sovereign Staking
+### 4. Subnetwork 3 Swap Fees & Staking
 
-Zyanya incorporates native stack-based smart contracts on Subnetwork 3. Unlike chains where trading fees are pocketed by centralized liquidity platforms, Zyanya routes protocol fees directly back to sovereign coin holders:
-
-- 🔄 **0.3% Protocol Fee**:
-  • Every swap through the native constant-product AMM (`dex.zcl`) or bonding curve (`bonding_curve.zcl`) incurs a standardized 0.3% liquidity fee.
-- 🏦 **Staking Vault Distribution (`staking.zcl`)**:
-  • Protocol fees are routed to the decentralized staking contract.  
-  • Users lock ZYAN in UTXO staking vaults to receive real-yield distributions funded by network volume.  
-  • Yield is denominated in native ZYAN and paid proportionally to staked share weight over time.  
+- 🔄 **0.3% swap fee**: `dex.zcl` charges 0.3% on each swap. The fee stays in the pool reserves, so it goes to liquidity providers. `bonding_curve.zcl` charges no protocol fee.
+- 🏦 **Staking (`staking.zcl`) pays no yield**: no fees are routed to it, and it cannot hold or pay ZYAN. It is an accounting example, not a product.
 
 ---
 

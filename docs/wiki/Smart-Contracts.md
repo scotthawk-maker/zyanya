@@ -79,16 +79,14 @@ When reserve ≥ 1,000,000,000 sompi (10 ZYAN) after a buy:
 3. AMM reserves initialized: `x_reserve = reserve`, `y_supply = supply`, `k = reserve * supply`
 4. Future buys/sells rejected; all trading via AMM swap (entry point 7)
 
-### Fee Routing
-- **0.3% of buy cost** → staking contract (key 1: `totalRewardsDistributed`)
-- **0.3% of AMM trade value** → staking contract
-- Fee routed atomically in the same TX
+### Swap Fees
+- `dex.zcl` charges 0.3% on each swap. The fee stays in the pool reserves for liquidity providers.
+- `bonding_curve.zcl` charges no protocol fee.
+- No fee goes to the staking contract.
 
 ## ZYAN Staking Contract
 
-Staking contract (`staking.zcl`) allows ZYAN holders to:
-- **Stake** — lock ZYAN to earn protocol fees
-- **Unstake** — withdraw staked ZYAN
-- **Claim rewards** — withdraw accumulated fee share
-
-Storage key 1 (`totalRewardsDistributed`) receives the 0.3% protocol fee from all DEX activity.
+`staking.zcl` is an accounting example and is **not production ready**:
+- The VM cannot read or move ZYAN, so stakes and rewards are bookkeeping numbers only.
+- Only the owner (the first `init` caller) can call `depositRewards`.
+- Storage key 1 (`totalRewardsDistributed`) changes only through `depositRewards`.

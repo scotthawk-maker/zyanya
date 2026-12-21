@@ -22,7 +22,7 @@ Key properties:
 - Zero premine (the genesis transaction outputs 0 coins; initial circulating supply is 0)
 - AstroBWTv3 memory-hard CPU proof-of-work (optimized for consumer CPUs)
 - Dual-stream coinbase emission: 50 ZYAN/block (25 liquid, 25 12-month linear vesting lock)
-- Subnetwork 3 constant-product AMM with 0.3% protocol fee staking rewards
+- Subnetwork 3 constant-product AMM with a 0.3% swap fee that stays in the pool for liquidity providers
 - Native WebMCP (Model Context Protocol) gateway for autonomous coding agents
 - Pure global unicast IPv6 transport (no NAT traversal or UPnP vulnerabilities)
 - Mathematical lifetime cap of ~28.7 Billion ZYAN (smooth geometric halving)

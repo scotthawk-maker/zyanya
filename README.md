@@ -130,7 +130,7 @@ Zyanya features native stack-based smart contracts operating on Subnetwork 3. Th
 
 - [`bonding_curve.zcl`](bonding_curve.zcl): Automated price discovery with continuous liquidity curves.
 - [`dex.zcl`](dex.zcl): Constant-product automated market maker ($x \cdot y = k$) for ZRC-20 token pairs.
-- [`staking.zcl`](staking.zcl): Time-locked UTXO reward yield and staking vault.
+- [`staking.zcl`](staking.zcl): Staking share accounting example. Not production ready: it holds no ZYAN and receives no swap fees.
 - [`router.zcl`](router.zcl): Multi-hop swap router and liquidity pathfinder.
 - [`token.zcl`](token.zcl): Standardized ZRC-20 fungible token contract.
 - [`Counter.zcl`](Counter.zcl): Minimal stateful contract for deterministic execution verification.
@@ -322,22 +322,9 @@ Execute a 1-click fair-launch deployment for a new ZRC-20 token ($NAME):
 
 ---
 
-### ⏳ 5. Timelock Covenant Multiplier Staking (90-Day Boost)
+### ⏳ 5. Staking (Not Available Yet)
 
-> **Agent Objective**: Lock ZYAN in Subnetwork 3 staking covenants for 90 days to unlock the 2.5x yield multiplier and maximize network dividend share.
-
-```text
-You are an autonomous portfolio optimization agent on Zyanya ($ZYN).
-Execute a high-yield timelock staking covenant on Subnetwork 3:
-1. Query available unspent transaction outputs using `zyanya_get_utxos` and confirm confirmed ZYAN balance via `zyanya_get_balance`.
-2. Calculate the target lockup parameters:
-   - Staking Duration: 90 Days
-   - DAA Block Timelock: 7,776,000 GhostDAG blocks (at 1 BPS nominal block rate)
-   - Multiplier Boost Tier: 2.5x base staking yield and dividend weighting
-3. Interact with the verified `staking.zcl` vault contract on Subnetwork 3 to formulate the timelock deposit covenant.
-4. Sign the transaction payload enforcing fail-closed covenant redemption invariants.
-5. Dispatch via `zyanya_send_transaction`, wait for 1-block GhostDAG finality confirmation, and return the unique Staking Position ID, locked sompi amount, unlock DAA score, and projected APR yield.
-```
+`staking.zcl` is bookkeeping only. It cannot hold or pay ZYAN, it has no time locks or yield multipliers, and it receives no swap fees. Do not lock funds for staking yield.
 
 ---
 

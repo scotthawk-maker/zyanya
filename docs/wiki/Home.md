@@ -20,10 +20,10 @@
   Production node administration, systemd service units, pure-IPv6 socket binding, UTXO indexing, memory scaling, and health verification.
 
 - 💎 **[Tokenomics & Monetary Policy](Tokenomics.md)**  
-  Zero premine (`OP_FALSE` genesis), 50 ZYAN coinbase emission (50% liquid + 50% 12-month linear vest), and 0.3% protocol fee staking rewards.
+  Zero premine (`OP_FALSE` genesis), 50 ZYAN coinbase emission (50% liquid + 50% 12-month linear vest). Staking rewards are not implemented.
 
 - 📜 **[Subnetwork 3 ZCL Smart Contracts](Smart-Contracts.md)**  
-  64-bit deterministic stack VM, gas metering, continuous bonding curves, constant-product AMM, and UTXO staking vaults.
+  64-bit deterministic stack VM, gas metering, continuous bonding curves, and constant-product AMM.
 
 - 🤖 **[WebMCP Agent Integration](WebMCP-Agent-Guide.md)**  
   The zero-GUI machine-native protocol: `/mcp.json` tool discovery, JSON-RPC 2.0 execution at `/mcp/rpc`, and LLM autonomous pairing.

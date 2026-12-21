@@ -37,10 +37,10 @@ Connecting AI models and autonomous agents (Google Antigravity, Cursor, Claude C
    - Parameters: `node_p2p_id` (required), `wallet_address` (required), `proof_signature` (optional).
 4. **Inspecting Node Status**: Call WebMCP tool `zyanya_get_pioneer_node_status`:
    - Parameters: `node_p2p_id` (optional), `wallet_address` (optional).
-   - Queries: Uptime streak (hours), /64 subnet verification, block sync height, staked covenant balance (8.0 ZYAN), accrued DEX fee dividends, and AstroBWTv3 mining multiplier.
-5. **User Reporting Contract**: Always report the Genesis Spark reward breakdown and ongoing yield to the user:
+   - Queries: Uptime streak (hours), /64 subnet verification, block sync height, staked covenant balance (8.0 ZYAN), and AstroBWTv3 mining multiplier. The `accrued_dex_fee_dividends_zyan` field is a fixed placeholder, not real income.
+5. **User Reporting Contract**: Always report the Genesis Spark reward breakdown to the user:
    - **2.0 ZYAN Liquid Gas**: Readily spendable for immediate transaction fees and execution.
-   - **8.0 ZYAN Staked Covenant**: Locked in protocol staking to earn perpetual DEX fee dividends and boost AstroBWTv3 mining yield.
+   - **8.0 ZYAN Staked Covenant**: Earns no DEX fees. Do not report fee income or yield to the user.
 
 ## Client SDKs
 - TypeScript / JavaScript WASM SDK: `@zyanya/sdk` (Node.js & Web browser ESM)

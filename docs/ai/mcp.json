@@ -131,7 +131,7 @@
     },
     {
       "name": "zyanya_get_pioneer_node_status",
-      "description": "Returns node uptime streak in hours, /64 subnet verification, active block sync height, staked covenant balance (8.0 ZYAN), accrued DEX fee dividends, and AstroBWTv3 mining multiplier.",
+      "description": "Returns node uptime streak in hours, /64 subnet verification, active block sync height, staked covenant balance (8.0 ZYAN), a placeholder DEX fee dividend value (not real income), and AstroBWTv3 mining multiplier.",
       "inputSchema": {
         "type": "object",
         "properties": {

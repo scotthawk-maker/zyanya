@@ -32,7 +32,7 @@
 
 ## 1. System Overview
 
-**Zyanya** ("forever, always") is a UTXO-based blockDAG blockchain forked from Kaspa/Spectre (rusty-spectre). It features an embedded stack-based smart contract VM, a bonding-curve token launchpad with automatic AMM graduation, and a staking system powered by 0.3% protocol fees.
+**Zyanya** ("forever, always") is a UTXO-based blockDAG blockchain forked from Kaspa/Spectre (rusty-spectre). It features an embedded stack-based smart contract VM, a bonding-curve token launchpad with automatic AMM graduation, and a staking accounting example (`staking.zcl`) that is not production ready.
 
 ### Key Facts
 - **Consensus**: GhostDAG (parallel block inclusion, topological ordering)
@@ -137,20 +137,23 @@ Assembly-like language compiled to VM opcodes. Features: labels, jumps (`JUMPIF 
 | Key | Meaning |
 |-----|---------|
 | 0 | Total Staked (sum of all stakes) |
-| 1 | totalRewardsDistributed (receives 0.3% protocol fees) |
-| 2+ | Per-staker balance (keyed by address) |
+| 1 | totalRewardsDistributed (changed only by `depositRewards`) |
+| 2 | Owner (first `init` caller) |
+| 3 | Initialized flag |
+| caller * 1000 + 10 | Staked amount for caller |
+| caller * 1000 + 20 | Claimed rewards for caller |
 
 | EP | Operation |
 |----|-----------|
-| 0 | Initialize |
-| 1 | Stake (deposit ZYAN) |
-| 2 | Unstake (withdraw ZYAN) |
-| 3 | Claim rewards |
-| 4 | Get total staked |
+| 0 | Initialize (runs once) |
+| 1 | Stake (bookkeeping only, moves no ZYAN) |
+| 2 | Unstake (bookkeeping only, moves no ZYAN) |
+| 3 | Deposit rewards (owner only, moves no ZYAN) |
+| 4 | Claim rewards (bookkeeping only, moves no ZYAN) |
 | 5 | Get staker balance |
-| 6 | Get pending rewards |
-| 7 | Deposit rewards (internal — called by fee routing) |
-| 8 | Get total rewards distributed |
+| 6 | Get total staked |
+| 7 | Get total rewards |
+| 8 | Get pending rewards |
 
 ---
 
@@ -180,12 +183,11 @@ Phase 2 (AMM)
   Constant product: x × y ≥ k
 ```
 
-### Fee Routing
+### Swap Fees
 
-- **0.3% of buy cost** → staking contract key 1 (`totalRewardsDistributed`)
-- **0.3% of AMM trade value** → staking contract key 1
-- Fee routed atomically in the same transaction
-- Routed via `ContractProcessor` in consensus, not via VM contract code
+- `dex.zcl` charges 0.3% on each swap. The fee stays in the pool reserves for liquidity providers.
+- Neither the contracts nor `ContractProcessor` routes fees to the staking contract.
+- The explorer adds 0.3% of its simulated swaps to a local `staking-state.json`. That number is not on chain.
 
 ### Contract Execution Flow
 

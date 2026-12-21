@@ -22,7 +22,7 @@ Designed from inception to be operated, explored, and extended by autonomous AI 
 * 🛡️ **Zero Premine & Cypherpunk Fair Launch:** The Genesis Block transaction outputs 0 pre-allocated coins, stamping `OP_FALSE` directly on-chain. Initial circulating supply is strictly **`0 ZYAN`**.
 * 🪙 **Dual-Stream Coinbase Vesting:** 50% liquid stream immediately spendable upon block maturity (100 confirmations) + 50% vested stream locked in a 12-month linear time-decay UTXO covenant.
 * 🤖 **Native WebMCP Integration:** First-class tool gateway (`docs/ai/mcp.json`) allowing AI agents to query DAG state, manage sovereign wallets, claim Genesis Spark node incentives, and deploy smart contracts.
-* 🏦 **Subnetwork 3 AMM & Real Yield:** Constant-product DEX (`dex.zcl`) and autonomous bonding curve (`bonding_curve.zcl`) with a 0.3% protocol fee routed to stakers via `staking.zcl`.
+* 🏦 **Subnetwork 3 AMM:** Constant-product DEX (`dex.zcl`) and autonomous bonding curve (`bonding_curve.zcl`). *Correction (2026-12-21): these notes said that a 0.3% fee goes to stakers. That was wrong. The DEX fee stays in the pool, and `staking.zcl` pays nothing.*
 * 🌐 **Pure IPv6 Global Unicast:** Built for modern global edge networking—no NAT traversal, no UPnP bugs, full /48 prefix diversity.
 
 ---

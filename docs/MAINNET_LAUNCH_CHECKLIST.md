@@ -70,7 +70,7 @@
 - [x] **Core Contracts Validated**:
   - `dex.zcl`: Automated market maker constant-product pool factory.
   - `bonding_curve.zcl`: Autonomous pump.fun-style price discovery curve.
-  - `staking.zcl`: Protocol fee routing (0.3% swap fee distributed to sovereign ZYAN stakers).
+- [ ] **Staking**: `staking.zcl` is bookkeeping only. It cannot hold or pay ZYAN, and no swap fees reach it.
 - [x] **Graduation Thresholds**:
   - Bonding curve auto-migration to AMM pool at 10 ZYAN (1,000,000,000 sompi) reserve.
   - 0% founder access / permanent liquidity locks.
@@ -86,7 +86,7 @@
   - `docs/ai/llms.txt` and `docs/ai/llms-full.txt` updated for AI agents (Claude, Cursor, Antigravity, Ollama).
   - Tools registered: `zyanya_claim_genesis_spark`, `zyanya_get_pioneer_node_status`.
 - [x] **Genesis Spark Node Reward**:
-  - 2.0 ZYAN liquid gas + 8.0 ZYAN auto-staked in AMM fee vault.
+  - 2.0 ZYAN liquid gas + 8.0 ZYAN staked. No AMM fee vault exists, so the stake earns no fees.
   - Sybil defenses: Hardware P2P node ID binding, single-claim nonce, 72-hour staking cooldown.
 - [x] **Universal Installers**:
   - PowerShell (`install.ps1`): Windows automated node bootstrap & wallet generation.
