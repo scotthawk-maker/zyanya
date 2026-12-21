@@ -26,7 +26,7 @@ from pathlib import Path
 
 
 # The installers create the wallet address with zyanya-tui-wallet, so the bundle must hold it.
-NODE_BINS = ["zyanyad", "zyanya-wallet", "zyanya-tui-wallet", "zyanya-query"]
+NODE_BINS = ["zyanyad", "zyanya-wallet", "zyanya-tui-wallet", "zyanya-query", "zyanya-explorer"]
 
 
 def run(cmd, cwd=None, env=None, capture=False):
