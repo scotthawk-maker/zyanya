@@ -793,14 +793,14 @@
             
             <div class="feature-card" style="margin-bottom: 2rem;">
                 <h3 class="feature-title">1. Start Standalone Miner (Windows PowerShell)</h3>
-                <p class="feature-body">Run the miner pointing to your local node (or the testnet sentry at 10.10.1.250:18210):</p>
+                <p class="feature-body">Run the miner against your own synced testnet node:</p>
                 <div class="code-snippet">
-                    <code>.\zyanya-miner.exe --testnet -s 10.10.1.250 -p 18210 -t 8 --mining-address &lt;YOUR_ADDRESS&gt;</code>
+                    <code>.\zyanya-miner.exe --testnet -s 127.0.0.1 -p 18210 -t 8 --mining-address &lt;YOUR_ADDRESS&gt;</code>
                 </div>
 
                 <h3 class="feature-title" style="margin-top: 1.5rem;">2. Start Standalone Miner (Linux)</h3>
                 <div class="code-snippet">
-                    <code>./zyanya-miner --testnet -s 10.10.1.250 -p 18210 -t $(nproc) --mining-address &lt;YOUR_ADDRESS&gt;</code>
+                    <code>./zyanya-miner --testnet -s 127.0.0.1 -p 18210 -t $(nproc) --mining-address &lt;YOUR_ADDRESS&gt;</code>
                 </div>
 
                 <h3 class="feature-title" style="margin-top: 1.5rem;">3. Generate a New Wallet Address</h3>

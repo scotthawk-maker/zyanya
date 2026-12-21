@@ -71,10 +71,10 @@ cargo build --release --bin zyanyad
                 <p class="feature-body">
                     Mine blocks using our democratic AstroBWTv3 algorithm. Memory-hard branch predictability ensures GPU/ASIC parity.
                 </p>
-                <div class="code-block mono"># Start Stratum CPU Miner
-zyanya-stratum-miner.exe \
-  -s 10.10.1.250:18214 \
-  -u zyanyatest:qqyouraddress... \
+                <div class="code-block mono"># Start the CPU miner against your own node
+zyanya-miner --testnet \
+  -s 127.0.0.1 -p 18210 \
+  --mining-address zyanyatest:qqyouraddress... \
   -t 8</div>
             </div>
         </div>
