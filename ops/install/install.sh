@@ -166,7 +166,7 @@ BUNDLE="zyanya-${TAG}-${OS}-${ARCH}"
 TARBALL="${BUNDLE}.tar.gz"
 RELEASE_BASE="https://github.com/${REPO}/releases/download/${TAG}"
 TEMP_DIR="$(mktemp -d)"
-BINS="zyanyad zyanya-wallet zyanya-tui-wallet zyanya-miner zyanya-query"
+BINS="zyanyad zyanya-wallet zyanya-tui-wallet zyanya-miner zyanya-query zyanya-explorer"
 
 DOWNLOAD_SUCCESS=false
 if [ -n "$TAG" ] && command -v curl >/dev/null 2>&1; then
