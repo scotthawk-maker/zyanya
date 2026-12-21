@@ -29,6 +29,8 @@ if [ ! -d "${HOME}/x-tools/${CTNG_PRESET}" ] || [ ! -f "${PRESET_HASH_FILE}" ] |
 
   # GitHub runners cannot reach the musl servers, so try the Buildroot mirror first.
   sed -i "s#http://www.musl-libc.org/releases#https://sources.buildroot.net/musl https://musl.libc.org/releases#" packages/musl/package.desc
+  # This ncurses mirror sometimes returns a web page instead of the file. The GNU mirrors remain.
+  sed -i "s#https://invisible-mirror.net/archives/ncurses ##" packages/ncurses/package.desc
   ./bootstrap
   ./configure "--prefix=${HOME}/ctng"
   make
@@ -39,6 +41,14 @@ if [ ! -d "${HOME}/x-tools/${CTNG_PRESET}" ] || [ ! -f "${PRESET_HASH_FILE}" ] |
 
   # Load toolchain configuration.
   ct-ng "${CTNG_PRESET}"
+
+  # Download first and retry, because one bad mirror response stops the build. Good files stay in ~/src.
+  mkdir -p "${HOME}/src"
+  for attempt in 1 2 3; do
+    ct-ng source > /dev/null 2>&1 && break
+    echo "Toolchain download attempt ${attempt} failed"
+    sleep 30
+  done
 
   # Build the toolchain.
   # The caller uses "bash -e", so catch the failure here to reach the log output below.
