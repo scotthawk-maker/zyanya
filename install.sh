@@ -296,10 +296,10 @@ EOF
     fi
 fi
 
-# 7. Sovereign Wallet Provisioning & Genesis Spark Pioneer Claim
+# 7. Sovereign Wallet Provisioning
 echo ""
 echo "--------------------------------------------------------"
-echo -e "${CYAN}💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark${RESET}"
+echo -e "${CYAN}💎 Sovereign Wallet Provisioning${RESET}"
 echo "--------------------------------------------------------"
 
 ADDRESS_FILE="${CONF_DIR}/pioneer_address.txt"
@@ -307,7 +307,8 @@ WALLET_BIN="${INSTALL_DIR}/zyanya-tui-wallet"  # zyanya-wallet is the interactiv
 PIONEER_ADDR="${WALLET_ADDRESS}"
 
 if [ -z "${PIONEER_ADDR}" ] && [ -f "${ADDRESS_FILE}" ]; then
-    PIONEER_ADDR=$(cat "${ADDRESS_FILE}" | tr -d '[:space:]')
+    # Older installers wrote random hex here when the wallet was missing. Nobody holds a key for that.
+    PIONEER_ADDR=$(tr -d '[:space:]' < "${ADDRESS_FILE}" | grep -E '^zyanya(test)?:[a-z0-9]{60,}$' || true)
     if [ -n "${PIONEER_ADDR}" ]; then
         echo -e "${GREEN}[✓] Found existing sovereign address: ${PIONEER_ADDR}${RESET}"
     fi
@@ -325,13 +326,7 @@ if [ -z "${PIONEER_ADDR}" ] && [ -x "${WALLET_BIN}" ]; then
 fi
 
 if [ -z "${PIONEER_ADDR}" ]; then
-    PREFIX="zyanya:"
-    [ "$NETWORK" = "testnet-10" ] && PREFIX="zyanyatest:"
-    RAND_HEX=$(head -c 16 /dev/urandom 2>/dev/null | od -An -tx1 | tr -d ' \n' || true)
-    [ -z "$RAND_HEX" ] && RAND_HEX="$(date +%s%N | sha256sum | awk '{print $1}' | cut -c 1-32)"
-    PIONEER_ADDR="${PREFIX}${RAND_HEX}"
-    echo "${PIONEER_ADDR}" > "${ADDRESS_FILE}"
-    echo -e "${GREEN}[✓] Provisioned sovereign address: ${PIONEER_ADDR}${RESET}"
+    echo -e "${YELLOW}[!] No wallet address was created. Run ${WALLET_BIN} --generate-key before you mine.${RESET}"
 else
     echo "${PIONEER_ADDR}" > "${ADDRESS_FILE}"
 fi
@@ -355,12 +350,6 @@ if [ -z "${NODE_P2P_ID}" ]; then
     echo "${NODE_P2P_ID}" > "${P2P_ID_FILE}"
 fi
 
-IPV6_SUBNET="2001:db8::/64"
-if [ -n "${IPV6_GLOBAL:-}" ]; then
-    IPV6_PREFIX="$(echo "$IPV6_GLOBAL" | cut -d':' -f1-4 || true)"
-    IPV6_SUBNET="${IPV6_PREFIX}::/64"
-fi
-
 NET_FLAG=""
 [ "$NETWORK" = "testnet-10" ] && NET_FLAG=" --testnet"
 
@@ -368,7 +357,7 @@ echo ""
 echo "========================================================"
 echo -e "${GREEN}${BOLD}🎉 Zyanya GhostDAG L1 Node Successfully Installed!${RESET}"
 echo "========================================================"
-echo -e "${CYAN}[✓] Sovereign Wallet Created:${RESET} ${PIONEER_ADDR}"
+[ -n "${PIONEER_ADDR}" ] && echo -e "${CYAN}[✓] Wallet Address:${RESET} ${PIONEER_ADDR}"
 echo -e "${CYAN}[✓] Node P2P ID:${RESET} ${NODE_P2P_ID}"
 echo "--------------------------------------------------------"
 echo -e "• Check node status:      ${CYAN}${INSTALL_DIR}/zyanya-query${NET_FLAG} get-info${RESET}"

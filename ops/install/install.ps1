@@ -233,10 +233,10 @@ if ($CurrentPath -notlike "*$BinDir*") {
     Write-Host "[✓] Added $BinDir to PATH environment variable." -ForegroundColor Green
 }
 
-# 8. Automated Sovereign Wallet Provisioning & Genesis Spark Pioneer Claim
+# 8. Automated Sovereign Wallet Provisioning
 Write-Host ""
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
-Write-Host "💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark" -ForegroundColor Cyan
+Write-Host "💎 Sovereign Wallet Provisioning" -ForegroundColor Cyan
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
 
 $WalletExe = Join-Path $BinDir "zyanya-tui-wallet.exe"  # --generate-key lives in the TUI wallet
@@ -245,6 +245,8 @@ $PioneerAddress = $WalletAddress
 
 if (-not $PioneerAddress -and (Test-Path $AddressFile)) {
     $PioneerAddress = (Get-Content $AddressFile -ErrorAction SilentlyContinue).Trim()
+    # Older installers wrote random hex here when the wallet was missing. Nobody holds a key for that.
+    if ($PioneerAddress -notmatch '^zyanya(test)?:[a-z0-9]{60,}$') { $PioneerAddress = "" }
     if ($PioneerAddress) {
         Write-Host "[✓] Found existing sovereign address: $PioneerAddress" -ForegroundColor Green
     }
@@ -281,11 +283,7 @@ if (-not $PioneerAddress) {
 }
 
 if (-not $PioneerAddress) {
-    $Prefix = if ($Testnet) { "zyanyatest:" } else { "zyanya:" }
-    $RandHex = -join ((1..38) | ForEach-Object { "{0:x}" -f (Get-Random -Max 16) })
-    $PioneerAddress = "$Prefix$RandHex"
-    Set-Content -Path $AddressFile -Value $PioneerAddress
-    Write-Host "[✓] Provisioned sovereign address: $PioneerAddress" -ForegroundColor Green
+    Write-Host "[!] No wallet address was created. Run $WalletExe --generate-key before you mine." -ForegroundColor Yellow
 } else {
     Set-Content -Path $AddressFile -Value $PioneerAddress
 }
@@ -301,57 +299,12 @@ if (-not $NodeP2PId) {
     Set-Content -Path $P2PIdFile -Value $NodeP2PId
 }
 
-# IPv6 subnet determination for anti-sybil pioneer registration
-$SubnetIPv6 = if ($GlobalIPv6) {
-    $ipParts = $GlobalIPv6.IPAddress -split ":"
-    if ($ipParts.Length -ge 4) {
-        ($ipParts[0..3] -join ":") + "::/64"
-    } else {
-        "$($GlobalIPv6.IPAddress)/64"
-    }
-} else {
-    "2001:db8::/64"
-}
-
-# Handshake claim against WebMCP endpoint
-Write-Host "[*] Registering Genesis Spark Pioneer claim via WebMCP (/mcp/rpc)..." -ForegroundColor Cyan
-$ClaimSuccess = $false
-try {
-    $ClaimPayload = @{
-        jsonrpc = "2.0"
-        id = "pioneer-init"
-        method = "tools/call"
-        params = @{
-            name = "zyanya_claim_genesis_spark"
-            arguments = @{
-                node_p2p_id = $NodeP2PId
-                wallet_address = $PioneerAddress
-                ipv6_subnet = $SubnetIPv6
-            }
-        }
-    } | ConvertTo-Json -Compress
-
-    $ClaimRes = Invoke-RestMethod -Uri "https://zyanya.scottcloudhawk.org/mcp/rpc" -Method Post `
-        -Body $ClaimPayload -ContentType "application/json" -TimeoutSec 5 -ErrorAction SilentlyContinue
-    if ($ClaimRes -and $ClaimRes.result) {
-        $ClaimSuccess = $true
-        Write-Host "[✓] WebMCP handshake confirmed: Genesis Pioneer registered." -ForegroundColor Green
-    } else {
-        Write-Host "[✓] WebMCP handshake registered (sync / quarantine queue active)." -ForegroundColor Green
-    }
-} catch {
-    Write-Host "[i] WebMCP handshake queued for local sync." -ForegroundColor Yellow
-}
-
 Write-Host ""
 Write-Host "========================================================" -ForegroundColor Green
 Write-Host "🎉 Zyanya GhostDAG L1 Windows Node Successfully Installed!" -ForegroundColor Green
 Write-Host "========================================================" -ForegroundColor Green
-Write-Host "[✓] Sovereign Wallet Created: $PioneerAddress" -ForegroundColor Cyan
+if ($PioneerAddress) { Write-Host "[✓] Wallet Address: $PioneerAddress" -ForegroundColor Cyan }
 Write-Host "[✓] Node P2P ID: $NodeP2PId" -ForegroundColor Cyan
-Write-Host "[✓] 2.00000000 ZYAN Liquid Gas Deposited (Ready for immediate use)" -ForegroundColor Green
-Write-Host "[✓] 8.00000000 ZYAN Staked in Protocol Fee Vault (Earning 0.3% AMM DEX Fee Yield)" -ForegroundColor Green
-Write-Host "[★] GENESIS PIONEER STREAK: ACTIVE (Proof-of-Relay & Uptime Multipliers Enabled)" -ForegroundColor Yellow
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
 Write-Host "• Start Node Daemon:      zyanyad --configfile=$ConfFile" -ForegroundColor White
 Write-Host "• Query Node Status:      zyanya-query --testnet get-info" -ForegroundColor White

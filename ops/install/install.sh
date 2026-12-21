@@ -290,10 +290,10 @@ EOF
     fi
 fi
 
-# 7. Sovereign Wallet Provisioning & Genesis Spark Pioneer Claim
+# 7. Sovereign Wallet Provisioning
 echo ""
 echo "--------------------------------------------------------"
-echo -e "${CYAN}💎 Sovereign Wallet Provisioning & Genesis Pioneer Spark${RESET}"
+echo -e "${CYAN}💎 Sovereign Wallet Provisioning${RESET}"
 echo "--------------------------------------------------------"
 
 ADDRESS_FILE="${CONF_DIR}/pioneer_address.txt"
@@ -301,7 +301,8 @@ WALLET_BIN="${INSTALL_DIR}/zyanya-tui-wallet"  # zyanya-wallet is the interactiv
 PIONEER_ADDR="${WALLET_ADDRESS}"
 
 if [ -z "${PIONEER_ADDR}" ] && [ -f "${ADDRESS_FILE}" ]; then
-    PIONEER_ADDR=$(cat "${ADDRESS_FILE}" | tr -d '[:space:]')
+    # Older installers wrote random hex here when the wallet was missing. Nobody holds a key for that.
+    PIONEER_ADDR=$(tr -d '[:space:]' < "${ADDRESS_FILE}" | grep -E '^zyanya(test)?:[a-z0-9]{60,}$' || true)
     if [ -n "${PIONEER_ADDR}" ]; then
         echo -e "${GREEN}[✓] Found existing sovereign address: ${PIONEER_ADDR}${RESET}"
     fi
@@ -319,13 +320,7 @@ if [ -z "${PIONEER_ADDR}" ] && [ -x "${WALLET_BIN}" ]; then
 fi
 
 if [ -z "${PIONEER_ADDR}" ]; then
-    PREFIX="zyanya:"
-    [ "$NETWORK" = "testnet-10" ] && PREFIX="zyanyatest:"
-    RAND_HEX=$(head -c 16 /dev/urandom 2>/dev/null | od -An -tx1 | tr -d ' \n' || true)
-    [ -z "$RAND_HEX" ] && RAND_HEX="$(date +%s%N | sha256sum | awk '{print $1}' | cut -c 1-32)"
-    PIONEER_ADDR="${PREFIX}${RAND_HEX}"
-    echo "${PIONEER_ADDR}" > "${ADDRESS_FILE}"
-    echo -e "${GREEN}[✓] Provisioned sovereign address: ${PIONEER_ADDR}${RESET}"
+    echo -e "${YELLOW}[!] No wallet address was created. Run ${WALLET_BIN} --generate-key before you mine.${RESET}"
 else
     echo "${PIONEER_ADDR}" > "${ADDRESS_FILE}"
 fi
@@ -349,32 +344,12 @@ if [ -z "${NODE_P2P_ID}" ]; then
     echo "${NODE_P2P_ID}" > "${P2P_ID_FILE}"
 fi
 
-IPV6_SUBNET="2001:db8::/64"
-if [ -n "${IPV6_GLOBAL:-}" ]; then
-    IPV6_PREFIX="$(echo "$IPV6_GLOBAL" | cut -d':' -f1-4 || true)"
-    IPV6_SUBNET="${IPV6_PREFIX}::/64"
-fi
-
-# Genesis Spark Claim via WebMCP
-echo -e "${CYAN}[*] Registering Genesis Spark claim via WebMCP (/mcp/rpc)...${RESET}"
-CLAIM_PAYLOAD=$(cat <<EOF
-{"jsonrpc":"2.0","id":"pioneer-init","method":"tools/call","params":{"name":"zyanya_claim_genesis_spark","arguments":{"node_p2p_id":"${NODE_P2P_ID}","wallet_address":"${PIONEER_ADDR}","ipv6_subnet":"${IPV6_SUBNET}"}}}
-EOF
-)
-
-curl -s -m 5 -X POST https://zyanya.scottcloudhawk.org/mcp/rpc \
-    -H "Content-Type: application/json" \
-    -d "${CLAIM_PAYLOAD}" >/dev/null 2>&1 || true
-
 echo ""
 echo "========================================================"
 echo -e "${GREEN}${BOLD}🎉 Zyanya GhostDAG L1 Node Successfully Installed!${RESET}"
 echo "========================================================"
-echo -e "${CYAN}[✓] Sovereign Wallet Created:${RESET} ${PIONEER_ADDR}"
+[ -n "${PIONEER_ADDR}" ] && echo -e "${CYAN}[✓] Wallet Address:${RESET} ${PIONEER_ADDR}"
 echo -e "${CYAN}[✓] Node P2P ID:${RESET} ${NODE_P2P_ID}"
-echo -e "${GREEN}[✓] 2.00000000 ZYAN Liquid Gas Deposited (Ready for immediate use)${RESET}"
-echo -e "${GREEN}[✓] 8.00000000 ZYAN Staked in Protocol Fee Vault (Earning 0.3% AMM DEX Fee Yield)${RESET}"
-echo -e "${YELLOW}${BOLD}[★] GENESIS PIONEER STREAK: ACTIVE (Proof-of-Relay & Uptime Multipliers Enabled)${RESET}"
 echo "--------------------------------------------------------"
 echo -e "• Check node status:      ${CYAN}${INSTALL_DIR}/zyanya-query get-info${RESET}"
 echo -e "• Check peer connections: ${CYAN}${INSTALL_DIR}/zyanya-query get-connected-peer-info${RESET}"
