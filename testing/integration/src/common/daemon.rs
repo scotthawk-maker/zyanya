@@ -102,7 +102,7 @@ impl Daemon {
         let socket1 = std::net::TcpListener::bind(format!("127.0.0.1:{}", args.rpclisten.map_or(0, |x| x.normalize(0).port))).unwrap();
         let rpc_port = socket1.local_addr().unwrap().port();
 
-        let socket2 = std::net::TcpListener::bind(format!("127.0.0.1:{}", args.listen.map_or(0, |x| x.normalize(0).port))).unwrap();
+        let socket2 = std::net::TcpListener::bind(format!("[::1]:{}", args.listen.map_or(0, |x| x.normalize(0).port))).unwrap();
         let p2p_port = socket2.local_addr().unwrap().port();
 
         let socket3 = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -117,7 +117,7 @@ impl Daemon {
         drop(socket4);
 
         args.rpclisten = Some(format!("0.0.0.0:{rpc_port}").try_into().unwrap());
-        args.listen = Some(format!("0.0.0.0:{p2p_port}").try_into().unwrap());
+        args.listen = Some(format!("[::]:{p2p_port}").try_into().unwrap());
         args.rpclisten_json = Some(format!("0.0.0.0:{rpc_json_port}").parse().unwrap());
         args.rpclisten_borsh = Some(format!("0.0.0.0:{rpc_borsh_port}").parse().unwrap());
     }

@@ -10,19 +10,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-gnu/amd64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-gnu/aarch64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-gnu/riscv64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-gnu/powerpc64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-gnu/powerpc64le
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-musl/amd64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             TARGET: linux-musl/aarch64
           - os: windows-latest
             TARGET: windows-gnullvm/amd64
@@ -299,7 +299,7 @@ jobs:
             bin/*.zip
 
   build-wasm:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     name: Building WASM32 SDK
     steps:
       - name: Checkout sources
