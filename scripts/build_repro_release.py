@@ -25,6 +25,10 @@ import zipfile
 from pathlib import Path
 
 
+# The installers create the wallet address with zyanya-tui-wallet, so the bundle must hold it.
+NODE_BINS = ["zyanyad", "zyanya-wallet", "zyanya-tui-wallet", "zyanya-query"]
+
+
 def run(cmd, cwd=None, env=None, capture=False):
     if capture:
         res = subprocess.run(cmd, cwd=cwd, env=env, text=True, capture_output=True)
@@ -144,14 +148,7 @@ def execute_build(
             "--locked",
             "--target-dir",
             str(zyanya_target),
-            "-p",
-            "zyanyad",
-            "--bin",
-            "zyanyad",
-            "-p",
-            "zyanya-wallet",
-            "--bin",
-            "zyanya-wallet",
+            *[arg for b in NODE_BINS for arg in ("-p", b, "--bin", b)],
         ],
         cwd=zyanya_dir,
         env=env,
@@ -173,8 +170,7 @@ def execute_build(
     )
 
     bins = [
-        ("zyanyad" + ext, zyanya_target / "release" / ("zyanyad" + ext)),
-        ("zyanya-wallet" + ext, zyanya_target / "release" / ("zyanya-wallet" + ext)),
+        *[(b + ext, zyanya_target / "release" / (b + ext)) for b in NODE_BINS],
         ("zyanya-miner" + ext, miner_target / "release" / ("zyanya-miner" + ext)),
     ]
 
@@ -271,7 +267,7 @@ def write_build_info(
         f"reproducibility_verified={str(repro_verified).lower()}",
         f"rustflags={rustflags}",
         "build_commands:",
-        "  cargo build --release --locked -p zyanyad --bin zyanyad -p zyanya-wallet --bin zyanya-wallet",
+        "  cargo build --release --locked " + " ".join(f"-p {b} --bin {b}" for b in NODE_BINS),
         "  cargo build --release --locked --bin zyanya-miner",
         "rustc_vV:",
         *[f"  {ln}" for ln in rustc_vv.splitlines()],
@@ -321,7 +317,7 @@ def sign_checksums(sums_path: Path, pubkey_out: Path, key_id: str, prefer_wsl: b
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description="Zyanya Reproducible Release Pipeline")
-    ap.add_argument("--version", default="v0.4.1-phase0-rc", help="Release tag (e.g. v0.4.1-phase0-rc)")
+    ap.add_argument("--version", required=True, help="Release tag (e.g. v0.5.0-testnet)")
     ap.add_argument("--zyanya-dir", type=Path, default=repo_root)
     ap.add_argument("--miner-dir", type=Path, default=repo_root.parent / "zyanya-miner")
     ap.add_argument("--out-dir", type=Path, default=Path(r"C:\Users\Shawn\kaos-data\zyanya-release-rc") if os.name == "nt" else repo_root.parent / "zyanya-release-rc")
@@ -386,11 +382,15 @@ def main() -> int:
     clean_flags = sanitize_rustflags(rustflags, zyanya_dir, miner_dir, t_a_zyn, t_a_min)
     write_build_info(build_info_path, args.version, host, epoch, z_info, m_info, clean_flags, final_bins, repro_ok)
 
-    bundle_stem = f"zyanya-{args.version}-{host}"
+    # install.sh and install.ps1 download these exact names.
+    bundle_stem = f"zyanya-{args.version}-" + ("windows-x64" if is_windows else "linux-" + host.split("-")[0])
     archive_ext = ".zip" if is_windows else ".tar.gz"
     archive_path = create_repro_archive([*final_bins, build_info_path], out_dir / f"{bundle_stem}{archive_ext}", bundle_stem, epoch, is_windows)
 
-    all_artifacts = sorted([*final_bins, build_info_path, archive_path], key=lambda p: p.name)
+    archive_sha = archive_path.with_name(archive_path.name + ".sha256")
+    archive_sha.write_bytes(f"{sha256_file(archive_path)}  {archive_path.name}\n".encode())
+
+    all_artifacts = sorted([*final_bins, build_info_path, archive_path, archive_sha], key=lambda p: p.name)
     sums_path = out_dir / "SHA256SUMS"
     sums_lines = [f"{sha256_file(p)}  {p.name}" for p in all_artifacts]
     sums_path.write_bytes(("\n".join(sums_lines) + "\n").encode("utf-8"))
