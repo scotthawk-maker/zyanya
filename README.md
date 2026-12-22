@@ -24,7 +24,7 @@
 > The contract files (`dex.zcl`, `router.zcl`, `staking.zcl`, `token.zcl`, `bonding_curve.zcl`) are unaudited examples.
 > No DEX, token or staking contract runs on the public testnet.
 
-Zyanya is a fork of [rusty-kaspa](https://github.com/kaspanet/rusty-kaspa). Credit to the Kaspa developers. See [LICENSE](LICENSE) (ISC).
+Zyanya is a fork of [rusty-spectre](https://github.com/spectre-project/rusty-spectre), which is a fork of [rusty-kaspa](https://github.com/kaspanet/rusty-kaspa). Credit to the Spectre and Kaspa developers. See [LICENSE](LICENSE) (ISC).
 
 ---
 
