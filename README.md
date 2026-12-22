@@ -19,6 +19,11 @@
   <a href="docs/SECURITY.md"><img src="https://img.shields.io/badge/Security-112%20Remediations%20Fixed-22C55E?style=flat-square" alt="Audit" /></a>
 </p>
 
+> **Status: v0.5.0-testnet.** Only the testnet runs. Mainnet is not open, and testnet coins have no value.
+> The code has had no independent audit.
+> The contract files (`dex.zcl`, `router.zcl`, `staking.zcl`, `token.zcl`, `bonding_curve.zcl`) are unaudited examples.
+> No DEX, token or staking contract runs on the public testnet.
+
 ---
 
 > [!TIP]
