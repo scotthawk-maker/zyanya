@@ -1,6 +1,6 @@
 # 🚀 Zyanya Mainnet Release v1.0.0 (`v1.0.0-mainnet`)
 
-> **Release Date**: October 1, 2026 (00:00 UTC)  
+> **Release Date**: Not released. Mainnet is not open.  
 > **Consensus Engine**: GhostDAG ($k=18$, 1 BPS)  
 > **Proof-of-Work**: AstroBWTv3 (Memory-hard CPU)  
 > **Initial Premine**: Exactly **0 ZYAN (0.00%)**  

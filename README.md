@@ -376,7 +376,7 @@ Zyanya has undergone comprehensive security hardening:
 - [AGENTS.md](AGENTS.md): Machine instructions, tool schemas, and agent integration guidelines.
 - [docs/PRESS_KIT.md](docs/PRESS_KIT.md): Official brand assets, project boilerplates, and exchange listing integration specifications.
 - [docs/COMMUNITY_LAUNCH_KIT.md](docs/COMMUNITY_LAUNCH_KIT.md): Cypherpunk announcement, SourceForge mirror, and GitHub release checklist.
-- [docs/MAINNET_LAUNCH_CHECKLIST.md](docs/MAINNET_LAUNCH_CHECKLIST.md): Master 8-track pre-launch operational checklist for October 1.
+- [docs/MAINNET_LAUNCH_CHECKLIST.md](docs/MAINNET_LAUNCH_CHECKLIST.md): Master 8-track pre-launch operational checklist. No launch date is set.
 - [docs/WEBMCP.md](docs/WEBMCP.md): Sovereign WebMCP gateway specification and OpenAPI schema.
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): Subnetwork 3 ZCL Virtual Machine opcode manual and contract guides.
 - [docs/SECURITY.md](docs/SECURITY.md): 112 audit findings scorecard and security architecture.

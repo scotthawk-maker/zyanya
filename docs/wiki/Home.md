@@ -29,7 +29,7 @@
   The zero-GUI machine-native protocol: `/mcp.json` tool discovery, JSON-RPC 2.0 execution at `/mcp/rpc`, and LLM autonomous pairing.
 
 - 🌐 **[Network Parameters & Wire Specs](Network-Parameters.md)**  
-  October 1 Mainnet production configuration vs live Testnet-10 parameters, ports, seed nodes, and pure-IPv6 transport rules.
+  Planned Mainnet configuration vs live Testnet-10 parameters, ports, seed nodes, and pure-IPv6 transport rules.
 
 - 🛡️ **[Security Audit Scorecard](Audit-Results.md)**  
   Comprehensive audit findings breakdown and cryptographic verification for all 112 remediated vulnerabilities.
@@ -38,7 +38,7 @@
 
 ### 🌐 Dual Network Quick Reference
 
-- 🦅 **Mainnet (Public Launch: October 1, 2026)**:
+- 🦅 **Mainnet (Not open, no launch date set)**:
   • Network ID: `mainnet`  
   • Address Prefix: `zyanya:`  
   • Default Ports: P2P `18111` | gRPC `18110` | wRPC Borsh `19110` | wRPC JSON `20110`  

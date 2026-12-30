@@ -2,7 +2,7 @@
 
 > **Launch Policy**: Zero Social Media, Zero Marketing Hype, 100% Code & Mathematics  
 > **Primary Distribution**: GitHub Releases & SourceForge Project Mirror  
-> **Launch Date**: October 1, 2026 (00:00 UTC)  
+> **Launch Date**: Not announced. Mainnet is not open.  
 
 ---
 
@@ -68,7 +68,7 @@ Hosting Zyanya on SourceForge preserves the historical open-source tradition and
 
 ## 3. GitHub Distribution Checklist
 
-On October 1, the launch requires exactly three actions on GitHub:
+On launch day, the launch requires exactly three actions on GitHub:
 
 1. **Tag & Release:**
    - Tag: `v1.0.0-mainnet`

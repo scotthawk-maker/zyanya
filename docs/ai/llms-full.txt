@@ -31,7 +31,7 @@ Zyanya utilizes an IPv6-first peer-to-peer transport layer:
 ## 4. Subnetwork Architecture & Launch Hardening
 To eliminate genesis day inflation and consensus halt risks:
 - Subnetwork 0 (Native PoW GhostDAG L1): Fully active on Mainnet. Handles peer-to-peer value transfer, coinbase vesting, and mining reward distribution.
-- Subnetwork 3 (Smart Contracts VM): Quarantined strictly to Testnet-10, Devnet, and Simnet for the October 1, 2026 launch. Smart contract transactions on Mainnet are rejected fail-closed with `TxRuleError::SubnetworksDisabled`.
+- Subnetwork 3 (Smart Contracts VM): Quarantined strictly to Testnet-10, Devnet, and Simnet for the mainnet launch (no date set). Smart contract transactions on Mainnet are rejected fail-closed with `TxRuleError::SubnetworksDisabled`.
 - Solvency Enforcement: The consensus engine enforces mathematical balance checks on all smart contract custody vaults, guaranteeing that refund payouts can never exceed verified on-chain deposits.
 
 ## 5. Automated Node Deployment

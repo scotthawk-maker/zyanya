@@ -1,13 +1,13 @@
 # 🚀 Zyanya ($ZYN) Mainnet Pre-Launch Checklist
 
-> **Target Launch Date**: October 1, 2026 (00:00 UTC)  
+> **Target Launch Date**: Not announced. Mainnet is not open.  
 > **Network Magic**: `ZYAN` (`0x5A, 0x59, 0x41, 0x4E`)  
 > **Max Supply**: ~28.7 Billion ZYAN (Zero Premine, 50 ZYAN/block, 1 BPS GhostDAG)  
 > **Transport**: Pure Global Unicast IPv6  
 
 > [!IMPORTANT]
 > **Go / No-Go Genesis Policy (Security Trumps Calendar)**:
-> October 1, 2026 is an engineering target date, not an unconditional marketing deadline. Genesis activation is strictly contingent on all 10 tracks achieving verified green status. If Track 9 (Session Keys) or Track 10 (IPv6 Anti-Eclipse) fails adversarial stress testing on Testnet-10, the launch date will be delayed until remediations pass full red-teaming. We will not lower the security bar to hit a calendar date.
+> The October 1, 2026 target date passed without a launch, and no new date is set. Genesis activation is strictly contingent on all 10 tracks achieving verified green status. If Track 9 (Session Keys) or Track 10 (IPv6 Anti-Eclipse) fails adversarial stress testing on Testnet-10, the launch date will be delayed until remediations pass full red-teaming. We will not lower the security bar to hit a calendar date.
 
 ---
 
@@ -143,7 +143,7 @@
 - [x] **Public Explorer & WebMCP Gateway**:
   - [x] Independent explorer live at `https://zyanya.scottcloudhawk.org`.
   - [x] Read-only safety default (`ZYANYA_EXPLORER_ENABLE_WRITE=false`).
-- [x] **Launch Day Sequence (Oct 1, 00:00 UTC)**:
+- [x] **Launch Day Sequence (date not set)**:
   - Publish GitHub release & SourceForge tarballs/zips.
   - Seed nodes start generating initial blocks with zero premine.
   - Community miners connect and begin discovering blocks organically.

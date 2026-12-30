@@ -2,7 +2,7 @@
 
 > **Status**: APPROVED (P0 Mainnet Blocker)  
 > **Target Delivery**: September 23, 2026 (Testnet Verification)  
-> **Mainnet Enforced**: October 1, 2026 (Genesis)  
+> **Mainnet Enforced**: At genesis (no date set)  
 > **Tracker**: #331 (Pre-Launch Security Sprint)  
 
 ---
@@ -45,5 +45,5 @@ In a pure IPv6 peer-to-peer network, an adversary controlling a single `/64` pre
   - Implement heuristic eviction prioritizing unrepresented ASNs and prefixes.
 * **Milestone 3 (Sept 24 - Sept 27)**:
   - Sybil eclipse simulation on Testnet-10: spin up 1,000 virtual nodes within a single `/64` and verify victim node maintains 100% diversity.
-* **Milestone 4 (October 1)**:
+* **Milestone 4 (no date set)**:
   - Mainnet genesis activation.

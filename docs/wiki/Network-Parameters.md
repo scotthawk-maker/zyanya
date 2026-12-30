@@ -1,13 +1,13 @@
 # Zyanya Network Parameters & Wire Specifications
 
-Zyanya operates a dual-network topology: **Testnet-10** (live testing ground at block 210,000+) and **Mainnet** (launching October 1, 2026). Both networks enforce pure-IPv6 transport and identical GHOSTDAG consensus rules.
+Zyanya operates a dual-network topology: **Testnet-10** (live testing ground at block 210,000+) and **Mainnet** (not open, no launch date set). Both networks enforce pure-IPv6 transport and identical GHOSTDAG consensus rules.
 
 ---
 
 ### 1. Dual Network Overview
 
 - 🦅 **Mainnet (Production Sovereign Chain)**:
-  • Launch Target: October 1, 2026  
+  • Launch Target: Not announced  
   • Network Identifier: `mainnet`  
   • Address Prefix: `zyanya:`  
   • Genesis Output: 50 ZYAN to `OP_FALSE`  
@@ -64,7 +64,7 @@ Zyanya is built for the post-exhaustion Internet. IPv4 address space is vulnerab
   --utxoindex
 ```
 
-#### Connect to Mainnet (October 1)
+#### Connect to Mainnet (not open yet)
 ```bash
 ./zyanyad \
   --listen=[::]:18111 \

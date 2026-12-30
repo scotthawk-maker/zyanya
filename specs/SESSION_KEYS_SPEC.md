@@ -2,7 +2,7 @@
 
 > **Status**: APPROVED (P0 Mainnet Blocker)  
 > **Target Delivery**: September 21, 2026 (Testnet Verification)  
-> **Mainnet Enforced**: October 1, 2026 (Genesis)  
+> **Mainnet Enforced**: At genesis (no date set)  
 > **Tracker**: #330 (Pre-Launch Security Sprint)  
 
 ---
@@ -49,5 +49,5 @@ zyanya-wallet session-key create \
 * **Milestone 3 (Sept 22 - Sept 27)**:
   - Adversarial prompt-injection testnet trials on Testnet-10.
   - Verification of automated rate-limiting and daily velocity resets.
-* **Milestone 4 (October 1)**:
+* **Milestone 4 (no date set)**:
   - Mainnet genesis activation with default session key requirement for all autonomous agent tooling.

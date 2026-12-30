@@ -2,7 +2,7 @@
 
 > **Transport Protocol**: Pure IPv6 Global Unicast (TCP)  
 > **IPv4 Policy**: Strictly Disabled at Socket and Peer Discovery Layer  
-> **Target Launch**: October 1, 2026  
+> **Mainnet Launch**: Not announced. Mainnet is not open.  
 
 ---
 

@@ -48,7 +48,7 @@ BINARIES INCLUDED:
   - zyanya-query{ext}     : Direct gRPC blockchain query tool
   - zyanya-explorer{ext}  : Local block explorer daemon & UI server
 
-QUICKSTART (MAINNET - OCTOBER 1, 2026):
+QUICKSTART (MAINNET - NOT OPEN YET):
 
 1. Generate a Mining Address:
    .{sep}zyanya-wallet{ext} new-address
