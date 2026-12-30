@@ -4,17 +4,21 @@ Solo mining on Zyanya requires zero AI agents, zero specialized ASICs, and zero 
 
 ---
 
-### 1. Download Official Release Binaries (v1.0.0 / v0.4.0)
+### 1. Download Official Release Binaries (v0.5.0-testnet)
+
+Only the testnet runs. Mainnet is not open, and testnet coins have no value.
 
 Choose the release package for your operating system:
 
 - 🐧 **Linux x86_64 Bundle**:
-  • Download: `https://zyanya.scottcloudhawk.org/releases/zyanya-v1.0.0-linux-x86_64.tar.gz`
-  • Includes: `zyanyad`, `zyanya-miner`, `zyanya-wallet`, `zyanya-query`, `zyanya-explorer`
+  • Download: `https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-linux-x86_64.tar.gz`
+  • Includes: `zyanyad`, `zyanya-miner`, `zyanya-wallet`, `zyanya-tui-wallet`, `zyanya-query`, `zyanya-explorer`
 
 - 🪟 **Windows x64 Bundle**:
-  • Download: `https://zyanya.scottcloudhawk.org/releases/zyanya-v1.0.0-windows-x64.zip`
-  • Includes: `zyanyad.exe`, `zyanya-miner.exe`, `zyanya-wallet.exe`, `zyanya-query.exe`, `zyanya-explorer.exe`
+  • Download: `https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-windows-x64.zip`
+  • Includes: `zyanyad.exe`, `zyanya-miner.exe`, `zyanya-wallet.exe`, `zyanya-tui-wallet.exe`, `zyanya-query.exe`, `zyanya-explorer.exe`
+
+Check the download against the `.sha256` file on the [release page](https://github.com/scotthawk-maker/zyanya/releases/tag/v0.5.0-testnet) before you run it.
 
 ---
 
@@ -22,28 +26,20 @@ Choose the release package for your operating system:
 
 - **Linux**:
   ```bash
-  tar -xzvf zyanya-v1.0.0-linux-x86_64.tar.gz
-  cd zyanya-v1.0.0-linux-x86_64
-  chmod +x zyanyad zyanya-miner zyanya-wallet zyanya-query zyanya-explorer
+  tar -xzvf zyanya-v0.5.0-testnet-linux-x86_64.tar.gz
+  cd zyanya-v0.5.0-testnet-linux-x86_64
+  chmod +x zyanyad zyanya-miner zyanya-wallet zyanya-tui-wallet zyanya-query zyanya-explorer
   ```
 
 - **Windows**:
-  Right-click `zyanya-v1.0.0-windows-x64.zip` and select **Extract All**, then open PowerShell in the extracted folder:
+  Right-click `zyanya-v0.5.0-testnet-windows-x64.zip` and select **Extract All**, then open PowerShell in the extracted folder:
   ```powershell
-  cd zyanya-v1.0.0-windows-x64
+  cd zyanya-v0.5.0-testnet-windows-x64
   ```
 
 ---
 
-### 3. Networks: Mainnet vs Testnet
-
-The release binaries are unified and support both networks:
-
-- 🦅 **Mainnet (Launch: October 1, 2026)**:
-  • Daemon: `./zyanyad --utxoindex` (RPC: `18110`, P2P: `18111`)
-  • Miner: `./zyanya-miner --mining-address zyanya:...`
-  • Address prefix: `zyanya:`
-  • Payout: 50 ZYAN / block (25 Liquid + 25 Vested for 12 months)
+### 3. Network: Testnet-10
 
 - 🧪 **Testnet (Live Today - Testnet-10)**:
   • Daemon: `./zyanyad --testnet --utxoindex` (RPC: `18210`, P2P: `18211`)
@@ -58,9 +54,6 @@ Run the native CLI wallet to create a new address:
 
 - **Linux / macOS**:
   ```bash
-  # Mainnet
-  ./zyanya-wallet new-address
-
   # Testnet
   ./zyanya-wallet
   $ network testnet-10
@@ -69,16 +62,13 @@ Run the native CLI wallet to create a new address:
 
 - **Windows (PowerShell)**:
   ```powershell
-  # Mainnet
-  .\zyanya-wallet.exe new-address
-
   # Testnet
   .\zyanya-wallet.exe
   $ network testnet-10
   $ new-address
   ```
 
-Save your generated payout address (`zyanya:...` for mainnet or `zyanyatest:...` for testnet).
+Save your generated payout address (`zyanyatest:...`).
 
 ---
 
@@ -88,18 +78,12 @@ Launch the node with the UTXO index enabled:
 
 - **Linux**:
   ```bash
-  # Mainnet
-  ./zyanyad --utxoindex
-
   # Testnet
   ./zyanyad --testnet --utxoindex
   ```
 
 - **Windows (PowerShell)**:
   ```powershell
-  # Mainnet
-  .\zyanyad.exe --utxoindex
-
   # Testnet
   .\zyanyad.exe --testnet --utxoindex
   ```
@@ -114,25 +98,12 @@ Open a second terminal window and point the standalone miner to your local node:
 
 - **Linux (Interactive)**:
   ```bash
-  # Mainnet (Allocates 8 threads)
-  ./zyanya-miner --threads 8 --mining-address <YOUR_ZYANYA_ADDRESS>
-
-  # Or allocate by percentage of CPU cores (e.g. 50%)
-  ./zyanya-miner --cpu-percent 50 --mining-address <YOUR_ZYANYA_ADDRESS>
-
   # Testnet
   ./zyanya-miner --testnet --threads 8 --mining-address <YOUR_ZYANYATEST_ADDRESS>
   ```
 
 - **Windows (PowerShell)**:
   ```powershell
-  # Mainnet (Default: 25% CPU cores)
-  .\zyanya-miner.exe --mining-address <YOUR_ZYANYA_ADDRESS>
-
-  # Mainnet (Allocate 8 threads or 50% CPU)
-  .\zyanya-miner.exe --threads 8 --mining-address <YOUR_ZYANYA_ADDRESS>
-  .\zyanya-miner.exe --cpu-percent 50 --mining-address <YOUR_ZYANYA_ADDRESS>
-
   # Testnet
   .\zyanya-miner.exe --testnet --threads 8 --mining-address <YOUR_ZYANYATEST_ADDRESS>
   ```
@@ -148,7 +119,7 @@ To keep your miner running continuously in the background on Ubuntu, Debian, Arc
    sudo nano /etc/systemd/system/zyanya-miner.service
    ```
 
-2. Paste the following configuration (replace `/path/to` and `<YOUR_ZYANYA_ADDRESS>`):
+2. Paste the following configuration (replace `<YOUR_USER>` and `<YOUR_ZYANYATEST_ADDRESS>`):
    ```ini
    [Unit]
    Description=Zyanya AstroBWTv3 CPU Miner
@@ -156,9 +127,9 @@ To keep your miner running continuously in the background on Ubuntu, Debian, Arc
 
    [Service]
    Type=simple
-   User=shawn
+   User=<YOUR_USER>
    WorkingDirectory=/opt/zyanya
-   ExecStart=/opt/zyanya/zyanya-miner --mining-address <YOUR_ZYANYA_ADDRESS> --cpu-percent 50 --dynamic
+   ExecStart=/opt/zyanya/zyanya-miner --testnet --mining-address <YOUR_ZYANYATEST_ADDRESS> --cpu-percent 50 --dynamic
    Restart=always
    RestartSec=10
    LimitNOFILE=65535
@@ -180,11 +151,6 @@ To keep your miner running continuously in the background on Ubuntu, Debian, Arc
 
 For headless mining rigs or HiveOS custom miner integration:
 
-- **Miner Command (Mainnet)**:
-  ```bash
-  ./zyanya-miner --zyanyad-address <NODE_IP> --port 18110 --mining-address <YOUR_ZYANYA_ADDRESS> --threads $(nproc)
-  ```
-
 - **Miner Command (Testnet)**:
   ```bash
   ./zyanya-miner --testnet --zyanyad-address <NODE_IP> --port 18210 --mining-address <YOUR_ZYANYATEST_ADDRESS> --threads $(nproc)
@@ -192,7 +158,7 @@ For headless mining rigs or HiveOS custom miner integration:
 
 - **Key Parameters**:
   • `--zyanyad-address`: IP of your Zyanya node daemon (default `127.0.0.1`, brackets supported for IPv6: `[2606:...]`).
-  • `--port`: gRPC RPC port (`18110` for mainnet, `18210` for testnet).
+  • `--port`: gRPC RPC port (`18210` for testnet).
   • `--mining-address`: Payout address receiving 50 ZYAN block rewards directly on-chain.
   • `--threads`: CPU worker thread count.
   • `--cpu-percent`: Target CPU load percentage (1-100).

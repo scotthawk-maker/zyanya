@@ -1,6 +1,6 @@
 # Sovereign Node Deployment & Pure-IPv6 Architecture
 
-> **Protocol Version**: Zyanya Daemon (`zyanyad`) v0.4.0  
+> **Protocol Version**: Zyanya Daemon (`zyanyad`) v0.5.0-testnet  
 > **Consensus Engine**: GhostDAG (1 BPS) with Subnetwork 3 ZCL Smart Contract VM  
 > **Transport Protocol**: Pure IPv6 Global Unicast (TCP)  
 > **IPv4 Policy**: Strictly Disabled at Socket and Discovery Layer (`IPV6_V6ONLY`)
