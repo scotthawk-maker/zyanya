@@ -155,7 +155,7 @@ Zyanya features native stack-based smart contracts operating on Subnetwork 3. Th
 | **P2P Seed Node** | `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211` (Chicago) |
 | **RPC Endpoint** | Your own node only: `127.0.0.1:18210` (do not expose RPC to the internet) |
 | **New here?** | Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
-| **Block Explorer** | [https://testnet.zyanya.scottcloudhawk.org/](https://testnet.zyanya.scottcloudhawk.org/) |
+| **Block Explorer** | [https://zyanya.scottcloudhawk.org/explorer](https://zyanya.scottcloudhawk.org/explorer) |
 | **Live Portal** | [https://zyanya.scottcloudhawk.org/](https://zyanya.scottcloudhawk.org/) |
 | **Address Prefix** | `zyanyatest:` |
 | **Block Rate** | 1 Block / Second target |

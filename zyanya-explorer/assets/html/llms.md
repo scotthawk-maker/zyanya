@@ -6,33 +6,33 @@
 
 ```
 # Query the chain state
-curl https://testnet.zyanya.scottcloudhawk.org/api/info
+curl https://zyanya.scottcloudhawk.org/api/info
 
 # Get recent blocks
-curl https://testnet.zyanya.scottcloudhawk.org/api/blocks
+curl https://zyanya.scottcloudhawk.org/api/blocks
 
 # Deploy a bonding-curve token
-curl -X POST https://testnet.zyanya.scottcloudhawk.org/api/deploy-token \
+curl -X POST https://zyanya.scottcloudhawk.org/api/deploy-token \
   -H 'Content-Type: application/json' \
   -d '{"name":"MyToken","symbol":"MTK","supply":1000000,"slope":2,"owner":"100","description":"A test token","twitter":"@mytoken"}'
 
 # Buy tokens on the bonding curve (entry_point 4 = buy)
-curl -X POST https://testnet.zyanya.scottcloudhawk.org/api/invoke-contract \
+curl -X POST https://zyanya.scottcloudhawk.org/api/invoke-contract \
   -H 'Content-Type: application/json' \
   -d '{"contract_address":"<TOKEN_ADDRESS>","entry_point":4,"calldata":"100,10"}'
 
 # Check the price (entry_point 6 = price)
-curl -X POST https://testnet.zyanya.scottcloudhawk.org/api/call-contract \
+curl -X POST https://zyanya.scottcloudhawk.org/api/call-contract \
   -H 'Content-Type: application/json' \
   -d '{"contract_address":"<TOKEN_ADDRESS>","entry_point":6,"calldata":""}'
 
 # Sell tokens (entry_point 5 = sell)
-curl -X POST https://testnet.zyanya.scottcloudhawk.org/api/invoke-contract \
+curl -X POST https://zyanya.scottcloudhawk.org/api/invoke-contract \
   -H 'Content-Type: application/json' \
   -d '{"contract_address":"<TOKEN_ADDRESS>","entry_point":5,"calldata":"100,5"}'
 
 # Get token metadata
-curl https://testnet.zyanya.scottcloudhawk.org/api/token/<TOKEN_ADDRESS>/metadata
+curl https://zyanya.scottcloudhawk.org/api/token/<TOKEN_ADDRESS>/metadata
 ```
 
 ## API Reference
@@ -160,6 +160,6 @@ Browser-based agents auto-discover these tools when visiting the explorer page.
 ## Network
 - Testnet seed (P2P): `[2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211`
 - Testnet RPC: `127.0.0.1:18210 (your own node)`
-- Explorer: `https://testnet.zyanya.scottcloudhawk.org/`
+- Explorer: `https://zyanya.scottcloudhawk.org/`
 - GitHub: `https://github.com/scotthawk-maker/zyanya`
 - All connections are IPv6-only.

@@ -67,7 +67,7 @@
 ### 🌐 Official Network Resources
 
 - 🌐 **Sovereign Portal**: [https://zyanya.scottcloudhawk.org](https://zyanya.scottcloudhawk.org)
-- 📊 **Block Explorer**: [https://testnet.zyanya.scottcloudhawk.org](https://testnet.zyanya.scottcloudhawk.org)
+- 📊 **Block Explorer**: [https://zyanya.scottcloudhawk.org/explorer](https://zyanya.scottcloudhawk.org/explorer)
 - 🤖 **WebMCP Gateway**: [https://zyanya.scottcloudhawk.org/mcp/rpc](https://zyanya.scottcloudhawk.org/mcp/rpc)
 - 📦 **Core Node Source**: [https://github.com/scotthawk-maker/zyanya](https://github.com/scotthawk-maker/zyanya)
 - ⛏️ **Standalone Miner Source**: [https://github.com/scotthawk-maker/zyanya-miner](https://github.com/scotthawk-maker/zyanya-miner)

@@ -3,17 +3,16 @@
 > Zyanya is an IPv6-native, agent-native, CPU-mineable blockDAG ,  a Spectre/GhostDAG fork. The ghost in the IPv6 machine.
 
 ## Info
-- URL: https://testnet.zyanya.scottcloudhawk.org/
+- URL: https://zyanya.scottcloudhawk.org/
 - Description: A decentralized blockchain with zero-premine fair launch, a smart contract VM, and a Web MCP for AI agent interaction. Runs entirely over IPv6.
 
 ## Sections
-- [Home](https://testnet.zyanya.scottcloudhawk.org/): Landing page with the three pillars (Ghost, Secret, Forever) + economics
-- [Block Explorer](https://testnet.zyanya.scottcloudhawk.org/explorer): Live block explorer with auto-refreshing block table + stats
-- [Testnet Setup](https://testnet.zyanya.scottcloudhawk.org/testnet): All-in-one setup guide (download → node → wallet → mine)
-- [Roadmap](https://testnet.zyanya.scottcloudhawk.org/future): Features (live + planned) + the 4-phase go-to-market
-- [AI Agents](https://testnet.zyanya.scottcloudhawk.org/agents): Agent-native guide with prompt examples + recommended agents
-- [Documentation](https://testnet.zyanya.scottcloudhawk.org/docs): Technical white paper
-- [IPv6 Safety](https://testnet.zyanya.scottcloudhawk.org/#ipv6-safety): IPv6 rewards, risks, and hardening guide
+- [Home](https://zyanya.scottcloudhawk.org/): Landing page with the three pillars (Ghost, Secret, Forever) + economics
+- [Block Explorer](https://zyanya.scottcloudhawk.org/explorer): Live block explorer with auto-refreshing block table + stats
+- [Testnet Setup](https://zyanya.scottcloudhawk.org/testnet): All-in-one setup guide (download → node → wallet → mine)
+- [Roadmap](https://zyanya.scottcloudhawk.org/future): Features (live + planned) + the 4-phase go-to-market
+- [AI Agents](https://zyanya.scottcloudhawk.org/agents): Agent-native guide with prompt examples + recommended agents
+- [Documentation](https://zyanya.scottcloudhawk.org/docs): Technical white paper
 
 ## API Endpoints (for AI agents)
 - GET /api/info: Chain state (block_count, difficulty, supply, peers)
@@ -53,7 +52,7 @@ Deploy & Invoke tools:
 ## Networks
 - Testnet (public): Seed at [2001:19f0:5c00:12cb:5400:7ff:fe19:f7a2]:18211
 - RPC: 127.0.0.1:18210 (your own node)
-- Explorer: https://testnet.zyanya.scottcloudhawk.org/
+- Explorer: https://zyanya.scottcloudhawk.org/
 - GitHub: https://github.com/scotthawk-maker/zyanya
 
 ## Tokenomics
