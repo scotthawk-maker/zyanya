@@ -249,11 +249,11 @@ TX (Deploy/Invoke)
 
 ### CLI Commands
 ```bash
-zyanya-wallet --generate-key                    # Address only (no secret)
-zyanya-wallet --generate-key --show-secret      # Include secret key
-zyanya-wallet --generate-mnemonic               # 24-word BIP-39
-zyanya-wallet --import-mnemonic "<phrase>"      # Restore from seed
-zyanya-wallet --devnet --rpcserver 127.0.0.1:18610  # Launch TUI
+zyanya-tui-wallet --generate-key                    # Address only (no secret)
+zyanya-tui-wallet --generate-key --show-secret      # Include secret key
+zyanya-tui-wallet --generate-mnemonic               # 24-word BIP-39
+zyanya-tui-wallet --import-mnemonic "<phrase>"      # Restore from seed
+zyanya-tui-wallet --devnet --rpcserver 127.0.0.1:18610  # Launch TUI
 ```
 
 ---

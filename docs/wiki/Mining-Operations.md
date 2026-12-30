@@ -18,7 +18,7 @@ Zyanya binaries natively support both Mainnet and Testnet-10 environments. Ensur
 | • P2P Protocol:       TCP [::]:18111 (Pure IPv6)                         |
 | • gRPC RPC:           127.0.0.1:18110 (or [::1]:18110)                   |
 | • wRPC Borsh:         19110                                              |
-| • wRPC JSON / MCP:    20110                                              |
+| • wRPC JSON:          20110                                              |
 | • Address Prefix:     zyanya:                                            |
 | • Coinbase Reward:    50 ZYAN                                            |
 | • Launch Flag:        Default (no network flag required)                 |
@@ -30,7 +30,7 @@ Zyanya binaries natively support both Mainnet and Testnet-10 environments. Ensur
 | • P2P Protocol:       TCP [::]:18211 (Pure IPv6)                         |
 | • gRPC RPC:           127.0.0.1:18210 (or [::1]:18210)                   |
 | • wRPC Borsh:         19210                                              |
-| • wRPC JSON / MCP:    20210                                              |
+| • wRPC JSON:          20210                                              |
 | • Address Prefix:     zyanyatest:                                        |
 | • Coinbase Reward:    50 ZYAN (Testnet Sompi)                            |
 | • Launch Flag:        --testnet (or --netsuffix=10)                      |
@@ -76,14 +76,11 @@ cd .\zyanya-v0.4.0
 
 ### 2.2 Address Generation
 
-Generate your mining payout address using the native CLI wallet:
+Generate your mining payout address using the wallet:
 
 ```bash
-# Mainnet Payout Address (zyanya:...)
-./zyanya-wallet new-address
-
 # Testnet-10 Payout Address (zyanyatest:...)
-./zyanya-wallet --testnet new-address
+./zyanya-tui-wallet --testnet --generate-key
 ```
 
 ### 2.3 Starting Local Node Daemon

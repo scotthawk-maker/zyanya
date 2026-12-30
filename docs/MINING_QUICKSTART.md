@@ -50,22 +50,18 @@ Check the download against the `.sha256` file on the [release page](https://gith
 
 ### 4. Generate Your Sovereign Mining Address
 
-Run the native CLI wallet to create a new address:
+Run the wallet to create a new address. Keep the key it makes private:
 
 - **Linux / macOS**:
   ```bash
   # Testnet
-  ./zyanya-wallet
-  $ network testnet-10
-  $ new-address
+  ./zyanya-tui-wallet --testnet --generate-key
   ```
 
 - **Windows (PowerShell)**:
   ```powershell
   # Testnet
-  .\zyanya-wallet.exe
-  $ network testnet-10
-  $ new-address
+  .\zyanya-tui-wallet.exe --testnet --generate-key
   ```
 
 Save your generated payout address (`zyanyatest:...`).

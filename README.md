@@ -262,7 +262,7 @@ Perform the following setup sequence:
 2. Check that the host has a global IPv6 address and that port 18111 (or 18211 for testnet) accepts inbound TCP from outside.
 3. Query real-time consensus parameters and current tip hashes using tool `zyanya_get_dag_info`.
 4. Check local daemon health and extract the node's unique P2P Identity (`node_p2p_id`) using `zyanya_get_node_info`.
-5. Ensure a valid Zyanya Bech32 address (`zyanya:...` or `zyanyatest:...`) is available. If needed, generate one using `zyanya-wallet new-address`.
+5. Ensure a valid Zyanya Bech32 address (`zyanya:...` or `zyanyatest:...`) is available. If needed, generate one using `zyanya-tui-wallet --testnet --generate-key`.
 Report the node P2P ID, wallet address, peer count, and sync status in a concise summary table.
 ```
 

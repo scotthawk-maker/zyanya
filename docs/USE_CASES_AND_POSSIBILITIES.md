@@ -32,7 +32,7 @@ Zyanya merges the decentralized intelligence and subnet validation model of **Bi
   - Every autonomous agent can have its own sovereign identity, BIP-39 treasury, and fractional co-ownership token minted via Subnetwork 3 bonding curves (`bonding_curve.zcl`).
   - Users buy and sell agent ownership tokens on the native AMM DEX (`dex.zcl`) with instant liquidity and automated price discovery.
 * ⚡ **The WebMCP Edge: No Bloated SDKs**:
-  - Unlike Bittensor's heavy Python Substrate framework, Zyanya embeds **native Model Context Protocol (WebMCP)** directly in the node daemon (`zyanyad` on port `20110`).
+  - Unlike Bittensor's heavy Python Substrate framework, Zyanya embeds **native Model Context Protocol (WebMCP)** in the block explorer (`zyanya-explorer`, at `/mcp/rpc`).
   - Frontier LLMs (Claude, Antigravity) and local models (Qwen 2.5 on homelab GPUs) interact directly via standard JSON-RPC without installing gigabytes of legacy packages.
 * ⚖️ **Radical Fair Launch Heritage**:
   - Just like Bittensor and Bitcoin, Zyanya features **0 ZYAN pre-mine and 0 VC allocation**. 

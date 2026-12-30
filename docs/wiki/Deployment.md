@@ -80,13 +80,13 @@ ZYANYA_EXPLORER_ENABLE_WRITE=1 zyanya-explorer --listen [::]:8098
 
 ```bash
 # Generate key (address only, no secret in output)
-zyanya-wallet --generate-key
+zyanya-tui-wallet --generate-key
 
 # Generate with secret visible
-zyanya-wallet --generate-key --show-secret
+zyanya-tui-wallet --generate-key --show-secret
 
 # Launch TUI
-zyanya-wallet --devnet --rpcserver 127.0.0.1:18610
+zyanya-tui-wallet --devnet --rpcserver 127.0.0.1:18610
 ```
 
 ## Testing

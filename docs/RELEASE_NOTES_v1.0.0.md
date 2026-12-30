@@ -54,7 +54,7 @@ cd zyanya-v1.0.0-mainnet-windows-x64
 
 ### 2. Generate Sovereign Mining Address
 ```powershell
-.\zyanya-wallet.exe new-address
+.\zyanya-tui-wallet.exe --generate-key
 # Output: zyanya:qrh5l43xvd05lq36g37z7009s42f8c5mcv9943x7a7d4p2a7eet9j6085a855
 ```
 

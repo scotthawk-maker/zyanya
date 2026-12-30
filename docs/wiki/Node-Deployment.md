@@ -121,7 +121,7 @@ The `zyanyad` binary exposes deep configuration directives controlling memory co
 | --listen <[IP]:PORT>        P2P listening socket (default [::]:18111)    |
 | --rpclisten <[IP]:PORT>     gRPC RPC server (default 127.0.0.1:18110)    |
 | --rpclisten-borsh <ADDR>    wRPC Borsh binary WebSocket (default 19110)  |
-| --rpclisten-json <ADDR>     wRPC JSON-RPC / WebMCP WebSocket (def 20110) |
+| --rpclisten-json <ADDR>     wRPC JSON-RPC WebSocket (default 20110)      |
 | --unsaferpc                 Enable mutating administrative RPC commands  |
 | --outpeers <N>              Target outbound peer connections (def: 8)    |
 | --maxinpeers <N>            Max inbound peer connections (default: 128)  |

@@ -51,7 +51,7 @@ BINARIES INCLUDED:
 QUICKSTART (MAINNET - NOT OPEN YET):
 
 1. Generate a Mining Address:
-   .{sep}zyanya-wallet{ext} new-address
+   .{sep}zyanya-tui-wallet{ext} --generate-key
 
 2. Run the Node Daemon:
    .{sep}zyanyad{ext} --utxoindex
@@ -62,9 +62,7 @@ QUICKSTART (MAINNET - NOT OPEN YET):
 QUICKSTART (TESTNET):
 
 1. Generate a Testnet Address:
-   .{sep}zyanya-wallet{ext}
-   $ network testnet-10
-   $ new-address
+   .{sep}zyanya-tui-wallet{ext} --testnet --generate-key
 
 2. Run the Testnet Node Daemon:
    .{sep}zyanyad{ext} --testnet --utxoindex
