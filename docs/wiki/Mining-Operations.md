@@ -1,6 +1,7 @@
-# Zyanya Mining Operations Guide (v0.4.0)
+# Zyanya Mining Operations Guide (v0.5.0-testnet)
 
-> **Official Release**: v0.4.0 Production Binaries  
+> **Status**: Only the testnet runs. Mainnet is not open, and testnet coins have no value.  
+> **Official Release**: v0.5.0-testnet Binaries  
 > **Consensus Engine**: GhostDAG 1 BPS with AstroBWTv3 Proof-of-Work  
 > **Coinbase Reward**: 50 ZYAN per block with zero premine (Genesis: `OP_FALSE`)  
 > **Payout Architecture**: Direct on-chain UTXO credit via Coinbase Transaction
@@ -47,31 +48,31 @@ Solo mining communicates directly with your local `zyanyad` node daemon via gRPC
 
 ```
 +--------------------------------------------------------------------------+
-| Official Release Hashes (v0.4.0)                                         |
+| Official Release Hashes (v0.5.0-testnet)                                 |
 +--------------------------------------------------------------------------+
 | Linux x86_64:                                                            |
-| cfa8cbdc75267298613999b907db8ebec7e07148431d181e6c7cfc723f9201b1        |
+| d6c18084eccb409a935b0e8e989fc3bae4d422d18986eaeb417f0456b1ebb3ec        |
 |                                                                          |
 | Windows x64:                                                             |
-| 9f62b1bd33d4569b07e7695743f5ec6b0732339332d2355c1a09a2b7b4a3dd19        |
+| cd59081146e7c1eb1e9dd0e00f1c4006352ae8dab7e5400d1399118e58f0df1a        |
 +--------------------------------------------------------------------------+
 ```
 
 ```bash
 # --- Linux x86_64 ---
-wget https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-linux-x86_64.tar.gz
-echo "cfa8cbdc75267298613999b907db8ebec7e07148431d181e6c7cfc723f9201b1  zyanya-v0.4.0-linux-x86_64.tar.gz" | sha256sum -c -
-tar -xzvf zyanya-v0.4.0-linux-x86_64.tar.gz
-cd zyanya-v0.4.0-linux-x86_64
-chmod +x zyanyad zyanya-miner zyanya-wallet zyanya-query zyanya-explorer
+wget https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-linux-x86_64.tar.gz
+echo "d6c18084eccb409a935b0e8e989fc3bae4d422d18986eaeb417f0456b1ebb3ec  zyanya-v0.5.0-testnet-linux-x86_64.tar.gz" | sha256sum -c -
+tar -xzvf zyanya-v0.5.0-testnet-linux-x86_64.tar.gz
+cd zyanya-v0.5.0-testnet-linux-x86_64
+chmod +x zyanyad zyanya-miner zyanya-wallet zyanya-tui-wallet zyanya-query zyanya-explorer
 ```
 
 ```powershell
 # --- Windows x64 (PowerShell) ---
-Invoke-WebRequest -Uri "https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-windows-x64.zip" -OutFile "zyanya-v0.4.0-windows-x64.zip"
-Get-FileHash -Algorithm SHA256 .\zyanya-v0.4.0-windows-x64.zip
-Expand-Archive .\zyanya-v0.4.0-windows-x64.zip -DestinationPath .\zyanya-v0.4.0
-cd .\zyanya-v0.4.0
+Invoke-WebRequest -Uri "https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-windows-x64.zip" -OutFile "zyanya-v0.5.0-testnet-windows-x64.zip"
+Get-FileHash -Algorithm SHA256 .\zyanya-v0.5.0-testnet-windows-x64.zip
+Expand-Archive .\zyanya-v0.5.0-testnet-windows-x64.zip -DestinationPath .
+cd .\zyanya-v0.5.0-testnet-windows-x64
 ```
 
 ### 2.2 Address Generation
@@ -86,9 +87,6 @@ Generate your mining payout address using the wallet:
 ### 2.3 Starting Local Node Daemon
 
 ```bash
-# Mainnet Daemon Execution
-./zyanyad --utxoindex
-
 # Testnet-10 Daemon Execution
 ./zyanyad --testnet --utxoindex
 ```
@@ -98,11 +96,6 @@ Generate your mining payout address using the wallet:
 Open a dedicated terminal window and run `zyanya-miner` pointed to the local node:
 
 ```bash
-# Mainnet Miner (Allocating 8 worker threads)
-./zyanya-miner \
-  --mining-address zyanya:qrel0w4d7v9n8s6t5c3m2k1j0h4g7f8d9s0a1b2c3d \
-  --threads 8
-
 # Testnet-10 Miner
 ./zyanya-miner \
   --testnet \
@@ -176,14 +169,14 @@ Automate large-scale CPU farm deployments across headless Linux mining operating
 
 ### 4.1 HiveOS Custom Miner Integration
 
-Create a custom miner integration package (`zyanya-miner.tar.gz`) containing the official v0.4.0 binary and HiveOS wrapper scripts.
+Create a custom miner integration package (`zyanya-miner.tar.gz`) containing the official v0.5.0-testnet binary and HiveOS wrapper scripts.
 
 #### File: `h-manifest.conf`
 ```bash
 NAME="zyanya-miner"
-VERSION="0.4.0"
+VERSION="0.5.0"
 CUSTOM_NAME="zyanya-miner"
-CUSTOM_VERSION="0.4.0"
+CUSTOM_VERSION="0.5.0"
 CUSTOM_BUILD="0"
 CUSTOM_LOG_BASENAME="/var/log/miner/custom/zyanya-miner"
 CUSTOM_CONFIG_FILENAME="/hive/miners/custom/zyanya-miner/zyanya.conf"
@@ -225,9 +218,10 @@ stats=$(jq -n --arg khs "$khs" --arg hs "$HASHRATE" \
 | • Wallet:             %WAL% (Configured Zyanya Bech32 Address)           |
 | • Pool:               Configure in miner                                 |
 | • Miner:              Custom                                             |
-| • Package URL:        https://zyanya.scottcloudhawk.org/releases/hiveos/ |
-|                       zyanya-miner-v0.4.0.tar.gz                         |
-| • Extra Config Args:  --zyanyad-address YOUR_NODE_IP --port 18110        |
+| • Package URL:        URL where you host the package from this section   |
+|                       (no official HiveOS package is published)          |
+| • Extra Config Args:  --testnet --zyanyad-address YOUR_NODE_IP           |
+|                       --port 18210                                       |
 |                       --mining-address %WAL% --threads %THREADS%         |
 +--------------------------------------------------------------------------+
 ```
@@ -239,10 +233,10 @@ In mmpOS, create a Custom CPU profile:
 ```json
 {
   "miner": "zyanya-miner",
-  "version": "0.4.0",
-  "url": "https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-linux-x86_64.tar.gz",
+  "version": "0.5.0",
+  "url": "https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-linux-x86_64.tar.gz",
   "exe": "zyanya-miner",
-  "args": "--zyanyad-address %HOST% --port %PORT% --mining-address %WAL% --threads $(nproc) --dynamic",
+  "args": "--testnet --zyanyad-address %HOST% --port %PORT% --mining-address %WAL% --threads $(nproc) --dynamic",
   "pre_start": "sysctl -w vm.nr_hugepages=$(nproc)"
 }
 ```
