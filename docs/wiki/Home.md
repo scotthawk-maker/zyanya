@@ -14,7 +14,7 @@
   Mathematical foundations of Burrows-Wheeler Transform sorting, branch-heavy memory hardness, ASIC/FPGA immunity, and CPU hardware tuning.
 
 - 🛠️ **[Mining Operations Guide](Mining-Operations.md)**  
-  60-second solo CPU mining setup, v0.4.0 release binaries, dynamic thread scaling, HiveOS / mmpOS flight sheets, and Stratum pool configuration.
+  60-second solo CPU mining setup, v0.5.0-testnet release binaries, dynamic thread scaling, HiveOS / mmpOS flight sheets, and Stratum pool configuration.
 
 - 🖥️ **[Node Deployment Runbook](Node-Deployment.md)**  
   Production node administration, systemd service units, pure-IPv6 socket binding, UTXO indexing, memory scaling, and health verification.
@@ -54,13 +54,13 @@
 
 ---
 
-### 📦 Official Pre-Compiled Releases (v0.4.0)
+### 📦 Official Pre-Compiled Releases (v0.5.0-testnet)
 
-- 🐧 **Linux x86_64**: [`zyanya-v0.4.0-linux-x86_64.tar.gz`](https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-linux-x86_64.tar.gz)  
-  `SHA256: cfa8cbdc75267298613999b907db8ebec7e07148431d181e6c7cfc723f9201b1`
-- 🪟 **Windows x64**: [`zyanya-v0.4.0-windows-x64.zip`](https://zyanya.scottcloudhawk.org/releases/zyanya-v0.4.0-windows-x64.zip)  
-  `SHA256: 9f62b1bd33d4569b07e7695743f5ec6b0732339332d2355c1a09a2b7b4a3dd19`
-- 🔗 **GitHub Releases**: [v0.4.0 on GitHub](https://github.com/scotthawk-maker/zyanya/releases/tag/v0.4.0)
+- 🐧 **Linux x86_64**: [`zyanya-v0.5.0-testnet-linux-x86_64.tar.gz`](https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-linux-x86_64.tar.gz)  
+  `SHA256: d6c18084eccb409a935b0e8e989fc3bae4d422d18986eaeb417f0456b1ebb3ec`
+- 🪟 **Windows x64**: [`zyanya-v0.5.0-testnet-windows-x64.zip`](https://github.com/scotthawk-maker/zyanya/releases/download/v0.5.0-testnet/zyanya-v0.5.0-testnet-windows-x64.zip)  
+  `SHA256: cd59081146e7c1eb1e9dd0e00f1c4006352ae8dab7e5400d1399118e58f0df1a`
+- 🔗 **GitHub Releases**: [v0.5.0-testnet on GitHub](https://github.com/scotthawk-maker/zyanya/releases/tag/v0.5.0-testnet)
 
 ---
 
