@@ -4,12 +4,11 @@
 
 ## Info
 - URL: https://testnet.zyanya.scottcloudhawk.org/
-- Description: A decentralized blockchain with zero-premine fair launch, a smart contract VM, a pump.fun-style bonding-curve token launcher, a DEX, and a Web MCP for AI agent interaction. Runs entirely over IPv6.
+- Description: A decentralized blockchain with zero-premine fair launch, a smart contract VM, and a Web MCP for AI agent interaction. Runs entirely over IPv6.
 
 ## Sections
 - [Home](https://testnet.zyanya.scottcloudhawk.org/): Landing page with the three pillars (Ghost, Secret, Forever) + economics
 - [Block Explorer](https://testnet.zyanya.scottcloudhawk.org/explorer): Live block explorer with auto-refreshing block table + stats
-- [Token Launcher](https://testnet.zyanya.scottcloudhawk.org/launch): Create bonding-curve tokens with metadata, icon, and socials
 - [Testnet Setup](https://testnet.zyanya.scottcloudhawk.org/testnet): All-in-one setup guide (download → node → wallet → mine)
 - [Roadmap](https://testnet.zyanya.scottcloudhawk.org/future): Features (live + planned) + the 4-phase go-to-market
 - [AI Agents](https://testnet.zyanya.scottcloudhawk.org/agents): Agent-native guide with prompt examples + recommended agents

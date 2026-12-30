@@ -112,7 +112,7 @@ Execute a read-only contract call (balance_of, total_supply, price).
 ### GET /token-icons/:filename
 Returns a token icon PNG image.
 
-> **Note on Testnet Write Access:** On the Zyanya testnet, `ZYANYA_EXPLORER_ENABLE_WRITE=1` is intentionally set so users can test the `/launch` token creator + bonding-curve trades without authentication. No authentication is required on the testnet. For mainnet, state-changing endpoints will require authentication + rate limiting.
+> **Note on Write Access:** The public explorer is read-only. Deploy, invoke, and token endpoints work only on your own explorer with `ZYANYA_EXPLORER_ENABLE_WRITE=1`. Do not set that on a public explorer.
 
 ## Bonding Curve Math
 - price(supply) = slope * supply

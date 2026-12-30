@@ -228,7 +228,6 @@ fn build_router(client_mgr: Arc<RpcClientManager>, stats_only: bool, rate_limit_
             .route("/v2/zyanya/:network/:tls/wrpc/:encoding", get(wrpc_resolver_handler))
             .route("/explorer", get(explorer_handler))
             .route("/dag", get(dag_page_handler))
-            .route("/launch", get(launch_handler))
             .route("/token/:address", get(token_handler))
             .route("/token-icons/:filename", get(token_icon_handler))
             .route("/tools", get(tools_handler))
