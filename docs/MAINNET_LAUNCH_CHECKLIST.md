@@ -94,7 +94,7 @@
 
 ## Track 5: P2P Mesh & Seed Node Infrastructure
 - [x] **Multi-Region Seed Deployments**:
-  - US East Node (Core Homelab / `10.10.1.250` / `[2606:8ac0:2615:79aa:5a47:caff:fe7b:d473]:18111`).
+  - US East Node (address not published).
   - London Seed Node (Vultr Canary Wharf - IPv6 port `18111`).
   - Tokyo Seed Node (Vultr Minamishinagawa - IPv6 port `18111`).
 - [x] **DNS Seeders & AAAA Records**:
